@@ -6,7 +6,7 @@ import { fmtMs, fmtUsd } from "./run-state";
 import "./session-overview.css";
 
 /** Session facts only: no projected trends or assumed savings. */
-export function SessionOverview({ ships, now, queued }: { ships: Ship[]; now: number; queued: number }) {
+export function SessionOverview({ ships, now, queued, compact = false }: { ships: Ship[]; now: number; queued: number; compact?: boolean }) {
   const completed = ships.filter((ship) => ship.run.result);
   const count = (decision: "CLEAR_FAST" | "HOLD" | "ESCALATE") => completed.filter((ship) => ship.run.result!.decision.decision === decision).length;
   const active = ships.filter((ship) => !["done", "inbound", "error"].includes(stageOf(ship))).length;
@@ -47,10 +47,10 @@ export function SessionOverview({ ships, now, queued }: { ships: Ship[]; now: nu
         <p>{detail}</p>
       </div>)}
     </div>
-    <dl className="session-secondary" tabIndex={0} aria-label="Additional session metrics; scroll on small screens">
+    {!compact && <dl className="session-secondary" tabIndex={0} aria-label="Additional session metrics; scroll on small screens">
       {secondary.map(({ label, value, detail, tone }) => <div key={label} className={`session-measure ${tone ? `session-${tone}` : ""}`}>
         <dt>{label}</dt><dd><strong>{value}</strong><span>{detail}</span></dd>
       </div>)}
-    </dl>
+    </dl>}
   </section>;
 }

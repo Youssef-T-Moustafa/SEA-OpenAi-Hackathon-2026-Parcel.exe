@@ -32,6 +32,9 @@ export type Ship = {
   finishedAt?: number;
   lastProgressAt?: number;
   run: RunState;
+  /** The first screening result (kept after a re-upload replaces run.result) and when it arrived. */
+  firstResult?: PipelineResult;
+  firstResultAt?: number;
   /** Request mode captured per run; the toolbar can change between shipments. */
   executionMode?: "live" | "replay";
   history: Decision[];
@@ -220,6 +223,7 @@ export function useEngine(sources: Source[]) {
               run,
               lastProgressAt: Date.now(),
               finishedAt: done ? Date.now() : x.finishedAt,
+              ...(done && !x.firstResult ? { firstResult: e.data, firstResultAt: Date.now() } : {}),
               history: done ? [...x.history, e.data.decision.decision] : x.history,
             };
           });

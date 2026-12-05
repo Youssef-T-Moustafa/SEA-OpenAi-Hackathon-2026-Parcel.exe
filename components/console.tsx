@@ -7,6 +7,7 @@ import { AGENTS, fileToDataUrl, fmtHs, fmtMs, fmtUsd, guessKind } from "./run-st
 import { ShipmentDrawer } from "./shipment-drawer";
 import { WorkLog } from "./worklog";
 import { OutreachPanel, TestInteractionButton } from "./outreach";
+import { ShipmentJourney } from "./journey";
 import { OUTCOME, Panel, StatusBadge, fmtAwb } from "./ui";
 import { FlowBoard, ShipmentProgress } from "./flow-board";
 import { activeAgents, executionLabel } from "./flow-state";
@@ -37,6 +38,10 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
   const [sel, setSel] = useState<string | null>(null);
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [selCase, setSelCase] = useState<string | null>(null);
+  // Focus view (presenting): the story only. Show details for the full operations console.
+  const [focus, setFocus] = useState(true);
+  useEffect(() => setFocus(window.localStorage.getItem("parcel.focus") !== "0"), []);
+  const toggleFocus = () => setFocus((f) => (window.localStorage.setItem("parcel.focus", f ? "0" : "1"), !f));
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -78,7 +83,7 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
   return (
     <div className={`flex min-h-screen flex-col ${enhanced ? "enhanced-console" : ""}`}>
       {/* Top bar */}
-      {enhanced ? <EnhancedHeader eng={eng} view={view} onView={setView} onUpload={() => setIntakeOpen(true)} loading={loadingSources} actions={<div className="flex items-center gap-2 rounded-md bg-bar p-1 text-[12px]"><TestInteractionButton contacts={Object.values(eng.contacts)} /><PresentationButton /></div>} /> :
+      {enhanced ? <EnhancedHeader eng={eng} view={view} onView={setView} onUpload={() => setIntakeOpen(true)} loading={loadingSources} actions={<div className="flex items-center gap-2 rounded-md bg-bar p-1 text-[12px]"><TestInteractionButton contacts={Object.values(eng.contacts)} /><PresentationButton /><button onClick={toggleFocus} aria-pressed={focus} title="Focus view hides operational detail for presenting" className={`rounded-sm px-2 py-1 font-semibold ${focus ? "bg-white text-ink" : "bg-bar-2 text-white/80 hover:text-white"}`}>{focus ? "Focus view" : "Show details"}</button></div>} /> :
       <header className="console-header sticky top-0 z-30 flex min-h-12 flex-wrap items-center gap-x-5 gap-y-2 bg-bar px-4 py-2 text-white">
         <div className="flex items-center gap-2.5">
           <div className="grid size-7 place-items-center rounded-sm bg-accent font-mono text-[12px] font-bold">PX</div>
@@ -136,12 +141,31 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
         <main className="flex-1 space-y-3 p-3">
           {loadingSources && <div role="status" className="rounded-md border border-line bg-surface px-3 py-3 text-muted">Loading sample shipments…</div>}
           {sourceError && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md border border-escalate/30 bg-escalate-soft px-3 py-3 text-escalate">{sourceError}<button onClick={() => setLoadAttempt((a) => a + 1)} className="rounded border border-escalate px-3 py-1 font-semibold">Retry</button></div>}
-          <div className="execution-banner flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface px-3 py-2 text-[12px]">
+          {!focus && <div className="execution-banner flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface px-3 py-2 text-[12px]">
             <div className="flex items-center gap-2"><span className={`shrink-0 rounded-sm px-2 py-1 font-semibold ${eng.live ? "bg-accent-soft text-accent" : "bg-sunken text-ink-2"}`}>{eng.live ? "LIVE REQUESTS" : "REPLAY / DEMO"}</span><span className="text-muted">{eng.live ? "New runs request models now; offline fallbacks are labelled." : "Recorded events, paced for review. Missing recordings use offline rules."}</span></div>
             <span className="text-[11px] text-muted">Synthetic sample shipments · per-shipment source shown below</span>
-          </div>
-          {enhanced ? <SessionOverview ships={eng.ships} now={eng.now} queued={eng.remaining} /> : <Kpis ships={eng.ships} now={eng.now} queued={eng.remaining} />}
+          </div>}
+          {enhanced ? <SessionOverview ships={eng.ships} now={eng.now} queued={eng.remaining} compact={focus} /> : <Kpis ships={eng.ships} now={eng.now} queued={eng.remaining} />}
           <FlowBoard ships={eng.ships} now={eng.now} queued={eng.remaining} onOpen={setSel} selected={sel} enhanced={enhanced} />
+          {focus && (() => {
+            // Spotlight: the live-outreach shipment (power bank) once it's in the session.
+            const spot = eng.ships.find((x) => x.sampleId === "S4");
+            return spot ? <ShipmentJourney ship={spot} onOpen={() => { setSelCase(null); setSel(spot.awb); }} /> : null;
+          })()}
+          {focus ? (
+            <OutreachPanel
+              ships={eng.ships}
+              contacts={Object.values(eng.contacts)}
+              onOpenShip={(awb) => {
+                setSelCase(null);
+                setSel(awb);
+              }}
+              onOpenCase={(c) => {
+                setSel(null);
+                setSelCase(c.token);
+              }}
+            />
+          ) : (
           <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
             <ShipmentTable ships={eng.ships} now={eng.now} sel={sel} onOpen={setSel} enhanced={enhanced} />
             <div className="space-y-3">
@@ -161,6 +185,7 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
               <Feed events={eng.activity} onOpen={setSel} />
             </div>
           </div>
+          )}
         </main>
       )}
 
