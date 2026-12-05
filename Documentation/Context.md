@@ -11,6 +11,7 @@
 
 ## 0. Read this first (60-second version)
 
+- **Input = the shipper's documents** `[DECISION 5 Dec 11:40]`: Parcel.exe sits between shipper and customs and reads what the shipper submits (commercial invoice, packing list, shipping label / AWB). No product photos (customs works from documentation). At volume, most data would arrive as structured EDI/API feeds; scanned documents go through vision.
 - **What we're building:** an AI customs copilot for cross-border parcels. Senders get a *customs-ready goods description + correct HS code* **before** the parcel ships. Behind it, a team of autonomous agents screens each shipment and decides **CLEAR FAST / HOLD / ESCALATE**, with a visible reasoning trace.
 - **Why it wins:** it hits two build directions at once (**Autonomous & Adaptive AI** + **Deep Domain AI**), the problem is real and measurable, and the demo is visual (agents thinking live, parcels moving through lanes).
 - **How we're judged** `[FACT]`: problem framing · quality of build · depth of thinking · how effectively Codex was used. Every decision below is aimed at those four.
@@ -299,6 +300,8 @@ Customs and carriers consistently ask for the same things `[FACT]`:
 
 ### 6.4 API contracts (the interface between Youssef and Yasith)
 
+> ✅ **Implemented.** Source of truth is now [`lib/schemas.ts`](../lib/schemas.ts) and [`Documentation/Backend.md`](Backend.md) (endpoints, SSE events, trace + efficiency fields, UI suggestions). The block below is the original sketch. The live contract adds `trace[].kind/t/api/model/tokens/detail`, `metrics` and `llmCalls`.
+
 ```ts
 // lib/schemas.ts (zod); shown as TS types for readability
 type Decision = "CLEAR_FAST" | "HOLD" | "ESCALATE";
@@ -463,6 +466,11 @@ body { background: var(--color-bg); color: var(--color-text); font-family: var(-
 5. **Confidence meter:** thin arc/bar with animated number ticker; colour shifts through thresholds.
 6. **Control Tower queue:** dense, clean table; row hover spotlight; status chips with glow; **live "arrival" animation** as parcels enter and get decided.
 7. **Decision drawer (vaul):** slides from right; vertical **trace timeline** with agent avatars; "Why" in plain language; "Draft message to sender" with copy button.
+7b. **Full trace + efficiency (required, P0)** `[DECISION 5 Dec 11:00: Youssef]`: we never show a decision without showing how the models worked. Data comes from `decision.trace`, `metrics` and `llmCalls` (see [Backend.md](Backend.md)). Build:
+   - **Model chips** on each agent node during the live run (`llm_call` SSE event): `Decisions API · gpt-6-luna · 268 ms · 312 tok`.
+   - **Trace tab:** every step with its kind (narration / tool / LLM / rule), expandable `detail`. The Router's **guardrail checklist** (✓/✗ per check with value vs threshold) and the **choice probabilities** with a "rules overruled model" badge are the hero visuals.
+   - **Efficiency tab:** agent **Gantt timeline** (Compliance ‖ Valuation overlap), total time, # model calls, tokens (cached share), **time saved by parallel agents**, per-model table, `decidedBy`.
+   - **Honesty badges:** "fallback" / "heuristic" / "offline" pills wherever no model was used.
 8. **KPI strip:** number tickers with sparkline (cleared without touch, avg hold avoided, escalations). Numbers are **illustrative**, from our seeded set. Label them honestly.
 9. **Command palette (⌘K)** and **toasts** for polish.
 
@@ -605,6 +613,9 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 | **G10** | Vercel deployment protection off for production | Judges must open the link | Youssef | ⬜ |
 | **G11** | Do we show duty/tax at all? | Scope + risk of wrong numbers | Team | Proposed: **no**, only an illustrative band if time |
 | **G12** | Final names/logos (no third-party brands) | Legal hygiene | Yasith | ⬜ |
+| **G13** | ~~Showcase material~~ → synthetic, watermarked document bundles for S1–S13 in `public/samples/` (invoice, packing list, label). Photos dropped: not part of a customs submission | Demo input | Youssef | ✅ |
+| **G15** | Unit economics: hold cost per parcel (sourced) to set against our measured ~$0.0013/shipment (scanned docs) / ~$0.0005 (structured data) | Pitch: "is it worth it at 1M/month?" | Hasan | ⬜ |
+| **G14** | Record `data/demo-cache.json` with real model runs once the key works (`npm run record-demo`) | Demo insurance | Youssef | ⬜ needs key |
 
 ---
 
@@ -662,6 +673,10 @@ Add one line per decision: `date time · decision · by whom · why`.
 | 5 Dec, 10:40 | Scope = general logistics and customs; Malaysia as the worked example; Hasan's data verified before demo | Team | Keeps the story broad, the demo concrete |
 | 5 Dec, 10:40 | Submission via Google Form; pitch handled by Yap | Team | Ownership clear |
 | 5 Dec, 10:30 | LLM proposes / rules dispose; thresholds in `policy.ts` | Youssef | Trust story for "autonomous" |
+| 5 Dec, 11:00 | Backend v1 done (TS route handlers on Vercel). Decisions API shape confirmed from the official `openai` SDK types (`client.decisions.create`, `gpt-6-luna`, choice/predicate questions); Responses-API fallback in place. Model only makes decisions **stricter**, never laxer | Youssef | SDK is authoritative over blog posts; trust story |
+| 5 Dec, 11:40 | Input is the shipper's **documents** (`/api/ingest`, Documents agent: one vision call + deterministic cross-document checks + shipper-HS vs our-HS check). No product photos | Youssef | That's what actually flows between shipper and customs |
+| 5 Dec, 11:50 | Cost guard: Explainer on Luna (not Sol), no model call for CLEAR_FAST; per-run cost in metrics. Measured **~$0.0013/shipment from scanned documents, ~$0.0005 from structured data → ~$1.3k / ~$0.5k per 1M shipments/month** at list prices [VERIFY] | Youssef | Must cost far less than the holds it prevents |
+| 5 Dec, 11:00 | **Full trace + efficiency metrics are mandatory in the UI** (model, API, latency, tokens per call; guardrail checklist; parallel-time saved) | Youssef | Judges must see how the models worked, not just the answer |
 |  |  |  |  |
 
 ## 16. How to contribute to this doc
