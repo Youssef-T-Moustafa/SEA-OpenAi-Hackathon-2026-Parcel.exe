@@ -7,6 +7,8 @@
 
 **Legend:** `[FACT]` sourced from a public page (see §14) · `[ASSUMPTION]` our working choice, change it if wrong · `[VERIFY]` must be checked before we state it to judges · `[OWNER: name]` who is on the hook.
 
+> **Verified research handoff — 5 Dec 2026:** [02 — numbers, pitch evidence and calculations](Research/02-PROBLEM-EVIDENCE.md) is Yap's entry point; [03 — Malaysia/cross-border rules and S1–S13 conditions](Research/03-MALAYSIA-REGULATORY-CASE.md) is the developer/domain entry point. [Source index](Research/SOURCES.md) is optional. These references govern external research claims where older wording below conflicts; team scope and §6 contracts remain developer-owned. Published statistics, synthetic fixture facts, formula definitions and illustrative inputs are explicitly separated. The research does not validate existing runtime JSON, live performance or savings. `CLEAR_FAST` is an internal screening label, never official customs release.
+
 ---
 
 ## 0. Read this first (60-second version)
@@ -69,9 +71,9 @@
 - **One-liner:** *Parcel.exe is an AI customs copilot that fixes goods descriptions and HS codes at the moment of shipping, and a team of agents that decides which parcels clear fast and which get held, and why.*
 
 ### 3.2 The problem
-Cross-border parcels are held at customs less because of what's in the box and more because of what's *written about* the box.
-- Vague descriptions ("gift", "spare parts", "samples") are one of the most common causes of customs delay `[FACT: DHL, FedEx, ShipStation, §14]`.
-- Wrong HS codes mean wrong duty, delays, or rejection. DHL Malaysia notes a one-digit difference can swing a product from duty-free to a 10% tariff `[FACT, VERIFY exact wording before quoting]`. A DHL glossary page cites HS classification error rates of up to 30% `[FACT, VERIFY]`.
+Missing or inaccurate information is one documented reason for customs holds, alongside inspections, compliance checks and unpaid taxes [FACT: DHL Malaysia guidance, §14]. No verified national share establishes paperwork as the dominant cause.
+- Vague descriptions ("gift", "spare parts", "samples") require clarification; the research establishes a mechanism, not a national prevalence ranking.
+- Classification affects applicable duties and controls. Use the sourced tariff distinctions in research 03; the earlier up-to-30% error statistic is excluded because no inspected population/method establishes Malaysian prevalence.
 - The sender usually learns about the problem **after** the parcel is stuck. Ops teams then triage holds by hand, with no clear signal on which ones are quick fixes vs. real risks.
 - Malaysia adds complexity: HS is 6 digits globally, Malaysia uses 8 digits (the last 2 from Customs, AHTN-aligned) and a 10-digit declarable tariff for import/export, with several tariff schedules in force `[FACT, §5.2]`.
 
@@ -82,7 +84,7 @@ Cross-border parcels are held at customs less because of what's in the box and m
    - **flags**: restricted/regulated goods, dangerous goods (lithium batteries), missing data, value that looks off
    - **only the follow-up questions that matter** (adaptive, max 2 rounds)
 2. **Control Tower (internal operations).** A swarm of agents screens each shipment and outputs a decision:
-   - **CLEAR FAST**: high confidence, no flags, auto-released with no human touch
+   - **CLEAR FAST**: internal screening checks passed within supported scope; never an official customs release
    - **HOLD**: fixable by the sender (e.g. missing battery declaration, permit number). Agent drafts the exact request to send
    - **ESCALATE**: human officer needed (low confidence, valuation anomaly, IP/counterfeit risk, prohibited goods). Agent hands over a one-screen case file with the precise question to resolve
    Every decision carries an **explainable trace**: which agent said what, with what confidence.
@@ -192,8 +194,8 @@ Goods description · HS code (mono font, big) · confidence meter · country of 
 
 ### 5.2 Malaysia specifics `[FACT, VERIFY details with JKDM HS Explorer]`
 - Malaysia's declarable tariff codes run to 8 digits (first 6 = global HS, last 2 added by Royal Malaysian Customs/JKDM) and 10 digits in current declarable schedules. Within ASEAN trade, the **AHTN** classification is used.
-- Malaysia adopted a tariff schedule aligned with WCO **HS 2022** on 1 June 2022, and still maintains several tariff schedules (PDK 2022, 2017, 2012, AHTN 2012, 2007), but only PDK 2022 is the main duty schedule.
-- Example: `09012110` = roasted coffee, not decaffeinated.
+- **Current ordinary-duty reference:** Customs Duties Order 2025, effective 1 November 2025, revoked the 2022 order. Preferential schedules and product-specific conditions remain separate [FACT: P.U.(A)384/2025, paragraphs 1–6; research 03 / S118].
+- Verified six-digit distinction: `0901.21` = roasted coffee, not decaffeinated; `0901.22` = decaffeinated. Do not invent a national extension; use the exact current schedule [FACT: research 03 / S95].
 - Official lookup tools: **JKDM HS Explorer / tariff finder**. Customs HQ offers free classification help.
 - DHL Malaysia says RMCD uses more AI-driven audits in 2026, so the cost of getting classification wrong is rising `[FACT, one source, VERIFY]`.
 
@@ -209,7 +211,7 @@ Customs and carriers consistently ask for the same things `[FACT]`:
 | gift | Two pairs of Bluetooth wireless earbuds, plastic, with charging case, new, brand X model Y, made in China |
 | spare parts | 5 pcs brake pads for passenger cars, ceramic composite, for retail sale, made in Germany |
 | samples | 3 x 30ml facial serum sample bottles, glass with dropper, non-commercial, made in Korea |
-| documents (8 kg) | *(flag: weight inconsistent with documents; ask what's inside)* |
+| documents (8 kg) | Ask for contents; weight alone does not establish a contradiction or an offence. |
 
 ### 5.4 Data files Hasan must produce (JSON, committed to `/data`)
 **Priority order.** Youssef consumes these as imported modules (see §6.1: no filesystem in production).
@@ -498,7 +500,7 @@ Original wordmark: `Parcel.exe` in Geist Mono with a gold dot. **No DHL, Shopee,
 
 ## 8. Demo samples
 
-> All synthetic. HS codes and rules are **illustrative until Hasan verifies** each row against WCO HS 2022 and JKDM HS Explorer `[VERIFY]`. Destination = Malaysia (`MY`) unless noted `[ASSUMPTION]`.
+> All synthetic. [Research 03](Research/03-MALAYSIA-REGULATORY-CASE.md) now supplies verified HS descriptions and regulatory conditions for S1–S13; this does not certify the expected decisions below or every runtime JSON row. Missing product/approval facts remain unresolved. Destination = Malaysia (`MY`) unless noted `[ASSUMPTION]`.
 > **Photos:** take real photos on our phones of a few objects (earbuds, power bank, mug) for the vision demo. Also generate one **fake commercial invoice** image (clearly synthetic) with Codex.
 
 | ID | Sender's raw input | Origin | Value | Expected HS (6) | What the agents do | Expected |
@@ -557,9 +559,9 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 | 4 | Submission via **Google Form** | ✅ known; Yap to open it early and note every field | Yap |
 | 5 | Pitch deck + demo rehearsed ×3 | ⬜ | Yap |
 
-### 10.1 Write-up draft (limit 1,500 chars including spaces; this draft is ~1,270 without the bold markers; **recount after every edit**)
+### 10.1 Write-up draft (limit 1,500 characters; current plain-text draft: 1,312 characters including paragraph breaks; recount after every edit)
 
-> **Problem.** Cross-border parcels get held at customs mostly because of bad paperwork: vague goods descriptions ("gift", "spare parts") and wrong HS codes. Senders find out after the parcel is stuck, and ops teams triage holds by hand.
+> **Problem.** Missing or inaccurate shipment information can trigger customs holds and clarification. Parcel.exe targets document preparation and correction before filing; no national majority-cause or avoided-delay claim is established by the research.
 >
 > **Solution.** Parcel.exe is an AI customs copilot with two sides. For senders, it turns plain language or a product photo into a customs-ready description, an HS code with a confidence score, and flags for restricted goods or missing data, asking only the follow-ups that matter. Behind it, a team of autonomous agents (Classifier, Compliance, Valuation, Router) screens every shipment and decides CLEAR FAST, HOLD or ESCALATE, with an explainable trace. Deterministic guardrails stop the model from auto-clearing risky parcels, and low-confidence cases go to an officer with the exact question to resolve.
 >
@@ -573,7 +575,7 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 
 ## 11. Pitch kit (Yap)
 
-**Narrative spine:** *Customs doesn't hold parcels because of the goods. It holds them because of the words. We fix the words before the parcel moves, and we let agents decide the rest, with receipts.*
+**Narrative guidance:** show a concrete document conflict, the evidence, the requested correction and the resulting recheck. Documentation is one cause of holds; regulated goods, inspections and taxes also matter. Use research 02 for sourced scale and research 03 for rule conditions.
 
 **Judging-criteria map**
 
@@ -606,10 +608,10 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 | **G3** | ~~Submission mechanism~~ → **Google Form** | n/a | Yap | ✅ closed (open the form early, list fields) |
 | **G4** | 6+2 pitch format and Round 1 rotation | Pitch | Yap | ➡️ Yap owns |
 | **G5** | ~~Destination = Malaysia~~ General logistics and customs, Malaysia as the worked example | Scope | Team | ✅ closed |
-| **G6** | HS rows, restrictions, price bands: validated data | Credibility | Hasan | ⬜ §5.4 |
+| **G6** | HS rows, restrictions, price bands: validated data | Credibility | Hasan / Youssef integration | Research 03 delivered: sourced descriptions and conditions for S1–S13. Runtime rows/expected decisions still require case-level review; price bands remain illustrative. |
 | **G7** | Decisions API exact request shape, availability, limits on our key | Router agent | Youssef | ⬜ test first, log in §15 |
 | **G8** | Vision input payload size on Vercel functions (body size limit) | P1 feature | Youssef | ⬜ test early; downscale images client-side |
-| **G9** | Sourced hold-impact stats | Pitch credibility | Hasan | ⬜ |
+| **G9** | Sourced hold-impact stats | Pitch credibility | Hasan | Research 02 now gives reported monthly e-Declare K1/K2 for 2024–2025 and Jan–Oct 2026, annual/YTD totals and averages; MCMC physical-parcel quarters through Q2 2026. Keep monthly-service and annual-report series separate. Parcel monthly observations/directional split and national avoidable hold-cost/error-rate claims remain unverified. |
 | **G10** | Vercel deployment protection off for production | Judges must open the link | Youssef | ⬜ |
 | **G11** | Do we show duty/tax at all? | Scope + risk of wrong numbers | Team | Proposed: **no**, only an illustrative band if time |
 | **G12** | Final names/logos (no third-party brands) | Legal hygiene | Yasith | ⬜ |
@@ -639,6 +641,13 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 
 ## 14. Sources (public, `[FACT]` items above)
 
+- Published research and inspected locations: [Research/SOURCES.md](Research/SOURCES.md).
+- RMCD monthly-service tables, 2024: https://www.customs.gov.my/images/01-utama/statistik/sspo24-new.pdf ; 2025: https://www.customs.gov.my/images/01-utama/statistik/Statistik-PO-2025-Disember-2025.pdf ; Jan–Oct 2026: https://www.customs.gov.my/images/01-utama/statistik/2026/Oktober_2026_Statistik.pdf
+- MCMC quarterly parcel releases (current linked edition Q2 2026): https://www.mcmc.gov.my/en/resources/statistics/postal-courier-pocket-book-of-statistics ; 2024 annual parcel table, printed p 269: https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-IPR-2024_V-241025-2.pdf#page=271
+- RMCD Annual Report 2025, electronic K1/K2 p 224: https://www.customs.gov.my/images/penerbitan/laporan-tahunan-JKDM-2025.pdf#page=226
+- Current ordinary-duty order, P.U.(A)384/2025: https://www.customs.gov.my/images/06-prosedur/perintah-kastam/perintah/PUA_384.pdf
+- DHL Malaysia hold causes: https://www.dhl.com/my-en/home/express/shipping-and-tracking/customs/customs-clearance.html
+
 - Sea x OpenAI Regional Codex Hackathon (Malaysia): https://luma.com/rugks7th
 - Hackathon rules/prizes/judging (Vietnam edition, same format): https://codexhackathon.sea.com/
 - WCO, What is the Harmonized System: https://www.wcoomd.org/en/topics/nomenclature/overview/what-is-the-harmonized-system
@@ -667,6 +676,8 @@ Add one line per decision: `date time · decision · by whom · why`.
 
 | When | Decision | By | Why |
 |---|---|---|---|
+| 5 Dec, monthly volume expansion | Publish reported months, annual/YTD totals and calculated averages in Research 02; preserve source-series differences and revisions; no invented parcel months or full-year 2026 | Hasan request; Codex primary-source verification | 34 monthly K1/K2 pairs verified; parcel coverage extended to H1 2026; team can use source-labelled figures directly |
+| 5 Dec, research handoff | Publish verified research directly to Prod: two working references plus source index; retain conditions and exclude raw reports/unsupported forecasts | Hasan request; Codex research audit | Usable app/pitch evidence; 2025 customs-volume access gap resolved; build scope and runtime contracts unchanged |
 | 5 Dec, 10:30 | Domain = logistics customs compliance; Copilot + Control Tower; directions = Autonomous & Adaptive + Deep Domain | Team (prior) | Real pain, demo-able, hits two directions |
 | 5 Dec, 10:40 | **Host on Vercel** (Next.js), not ChatGPT Sites; all data stays in the repo as JSON; no database | Youssef | Simpler, native host; local-only data |
 | 5 Dec, 10:40 | Router uses **OpenAI's Decisions API** (closed choices) with a Responses-API fallback | Youssef | Fast, predictable routing; beta risk covered by fallback |
