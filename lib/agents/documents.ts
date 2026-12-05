@@ -12,6 +12,7 @@ export type IncomingDoc = { name: string; kind?: DocKind; dataUrl: string };
 const INSTRUCTIONS = `You are the Documents agent of a customs pre-clearance system sitting between shippers and customs.
 You receive a shipper's document bundle (commercial invoice, packing list, shipping label / air waybill, product photos).
 Extract exactly what the documents say. Do NOT correct or improve the shipper's wording: vague text like "Gift" stays "Gift".
+- awbNumber: the air waybill / tracking number from the label or invoice, digits only.
 - Countries as ISO-3166 alpha-2 codes. Money as numbers without symbols. HS codes exactly as written (or null).
 - For product photos: describe what is visibly there (item type, material, count, markings) in photoObservations. photoMatchesDeclaration = does the photo show the same KIND of goods as the paperwork (null if no photo). photoVisibleCount = number of units visible if countable, else null.
 - List only MATERIAL inconsistencies BETWEEN documents in discrepancies: different goods, values, weights, quantities, origins, or a photo showing something else / a different count. Wording that means the same thing ("Ceramic mug set" vs "Ceramic mugs") is NOT a discrepancy. Be factual; do not speculate about intent.
@@ -88,6 +89,7 @@ function toShipmentInput(x: DocumentExtraction): ShipmentInputRaw {
     .join(". ");
   return {
     description,
+    awb: x.awbNumber?.replace(/\D/g, "") || undefined,
     originCountry: iso2(x.originCountry ?? x.shipper.country) ?? "XX",
     destCountry: iso2(x.destCountry ?? x.consignee.country) ?? "MY",
     quantity: quantity && quantity > 0 ? quantity : undefined,
@@ -156,6 +158,7 @@ function crossCheck(x: DocumentExtraction, docs: IncomingDoc[], ctx: AgentCtx): 
 function preExtracted(input: ShipmentInputRaw, docs: IncomingDoc[]): DocumentExtraction {
   return {
     documents: docs.map((d, i) => ({ index: i, name: d.name, kind: d.kind ?? "other", summary: "pre-extracted (offline)" })),
+    awbNumber: input.awb ?? null,
     shipper: { name: null, country: input.originCountry },
     consignee: { name: null, country: input.destCountry ?? "MY" },
     originCountry: input.originCountry,

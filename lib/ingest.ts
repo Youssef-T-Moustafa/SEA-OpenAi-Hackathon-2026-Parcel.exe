@@ -21,7 +21,8 @@ export async function runIngest(
     (r) => `${r.extraction.documents.length} doc(s) read · ${r.flags.length} flag(s)`,
     (r) => r.via,
   );
-  const input = ShipmentInputSchema.parse({ ...doc.input, sampleId: opts.fallback?.sampleId });
+  // The AWB the shipment was registered under wins if the model couldn't read one off the documents.
+  const input = ShipmentInputSchema.parse({ ...doc.input, awb: doc.input.awb ?? opts.fallback?.input.awb, sampleId: opts.fallback?.sampleId });
   return runPipeline(input, { offline, tracer, extraFlags: doc.flags, documents: doc.extraction });
 }
 
@@ -37,5 +38,5 @@ export async function loadSampleDocs(sampleId: string): Promise<{ docs: Incoming
     const buf = await fs.readFile(file);
     docs.push({ name: path.basename(d.path), kind: d.kind as DocKind, dataUrl: `data:${MIME[path.extname(file)] ?? "image/png"};base64,${buf.toString("base64")}` });
   }
-  return { docs, input: s.input };
+  return { docs, input: { ...s.input, awb: s.awb } };
 }

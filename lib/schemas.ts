@@ -19,6 +19,8 @@ export const ShipmentInputSchema = z.object({
   round: z.number().int().min(0).max(5).default(0),
   /** Optional link back to a seeded sample (S1..S13). */
   sampleId: z.string().optional(),
+  /** Air waybill number: the shipment's identity in operations. */
+  awb: z.string().max(20).optional(),
   /** HS code the shipper wrote on the invoice (checked against ours → HS_MISMATCH). */
   declaredHsCode: z.string().max(20).optional(),
   /** Extra facts from the shipper's documents (photo observations, materials…), set by /api/ingest. */
@@ -152,6 +154,8 @@ export type DocKind = z.infer<typeof DocKindEnum>;
 /** What the Documents agent read from the shipper's paperwork (returned by /api/ingest). */
 export const DocumentExtractionSchema = z.object({
   documents: z.array(z.object({ index: z.number(), name: z.string(), kind: DocKindEnum, summary: z.string() })),
+  /** Air waybill / tracking number, digits only (null if not found). */
+  awbNumber: z.string().nullable(),
   shipper: z.object({ name: z.string().nullable(), country: z.string().nullable() }),
   consignee: z.object({ name: z.string().nullable(), country: z.string().nullable() }),
   originCountry: z.string().nullable(),

@@ -12,6 +12,7 @@ function toItem(s: (typeof SAMPLES)[number], i: number) {
   const result = getCachedByKey(`ingest:${s.id}`)?.result ?? cachedResultFor(input) ?? null;
   return {
     id: s.id,
+    awb: s.awb,
     hero: s.hero,
     input,
     lane: `${input.originCountry}→${input.destCountry}`,

@@ -36,6 +36,7 @@ export type PriceBand = { hs: string; unit: string; lowUSD: number; typicalUSD: 
 
 export type Sample = {
   id: string;
+  awb: string;
   hero: boolean;
   input: ShipmentInputRaw;
   demoClarifications?: Record<string, string>;

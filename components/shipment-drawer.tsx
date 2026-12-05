@@ -1,0 +1,290 @@
+"use client";
+/* eslint-disable @next/next/no-img-element */
+import { useState } from "react";
+import { ArrowRight, X } from "lucide-react";
+import type { Ship } from "./engine";
+import { AUTO_SEND_MIN_CONF, stageOf } from "./engine";
+import { fmtHs, fmtMs } from "./run-state";
+import { AgentSteps, ModelTable, Timeline, TraceSummary } from "./trace-panel";
+import { DECIDED_BY, Flag, OUTCOME, Section, StatusBadge, fmtAwb } from "./ui";
+
+export function ShipmentDrawer({
+  s,
+  onClose,
+  onAnswer,
+  onApprove,
+  onContact,
+}: {
+  s: Ship;
+  onClose: () => void;
+  onAnswer: (text: string) => void;
+  onApprove: () => void;
+  onContact: (prefer: "call" | "message") => void;
+}) {
+  const r = s.run.result;
+  const early = s.run.early;
+  const d = r?.decision ?? early;
+  const stage = stageOf(s);
+  const c = r?.classification;
+  const declared = r?.input?.declaredHsCode?.replace(/\D/g, "").slice(0, 6);
+  const mismatch = declared && c?.hs.code6 && declared !== c.hs.code6;
+  const flags = (c?.flags ?? []).filter((f) => f.severity !== "low");
+
+  return (
+    <aside className="slide-in fixed inset-y-0 right-0 z-40 flex w-[600px] max-w-full flex-col border-l border-line-strong bg-surface shadow-2xl">
+      {/* Header */}
+      <div className="flex items-start gap-3 border-b border-line px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Air waybill</div>
+          <div className="font-mono text-[20px] font-semibold tracking-tight">{fmtAwb(s.awb)}</div>
+          <div className="mt-0.5 flex items-center gap-2 text-[12px] text-muted">
+            <span className="font-mono">{s.lane}</span>·<span>{s.shipper ?? "shipper"}</span>·<span className="font-mono">{new Date(s.receivedAt).toLocaleTimeString([], { hour12: false })}</span>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {s.history.length > 1 && (
+            <span className="flex items-center gap-1">
+              {s.history.map((h, i) => (
+                <span key={i} className="flex items-center gap-1">
+                  {i > 0 && <ArrowRight className="size-3 text-faint" />}
+                  <StatusBadge d={h} />
+                </span>
+              ))}
+            </span>
+          )}
+          {s.history.length <= 1 && d && <StatusBadge d={d.decision} />}
+          <button onClick={onClose} className="rounded-sm p-1 text-muted hover:bg-sunken hover:text-ink" aria-label="Close">
+            <X className="size-4" />
+          </button>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {/* Decision: the one thing that matters */}
+        {d ? (
+          <div className={`border-b border-line px-4 py-4 ${OUTCOME[d.decision].bg}`}>
+            <div className={`text-[18px] font-semibold ${OUTCOME[d.decision].text}`}>{OUTCOME[d.decision].label}</div>
+            <ul className="mt-1.5 space-y-0.5 text-[13px] text-ink">
+              {d.reasons.slice(0, 2).map((x, i) => (
+                <li key={i}>– {x}</li>
+              ))}
+            </ul>
+            <div className="mt-2 font-mono text-[11px] text-ink-2">
+              {DECIDED_BY[d.decidedBy ?? "rules_only"]} · confidence {Math.round(d.confidence * 100)}%{r && ` · decided in ${fmtMs(r.decision.trace.find((t) => t.agent === "Router" && t.kind === "done")?.t)}`}
+            </div>
+          </div>
+        ) : (
+          <div className="border-b border-line px-4 py-4 text-[13px] text-muted">
+            {stage === "inbound" ? "Queued for screening." : stage === "error" ? <span className="text-escalate">Failed: {s.run.error}</span> : <span className="blink">Screening in progress…</span>}
+          </div>
+        )}
+
+        {/* Key facts */}
+        {c && (
+          <div className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-b border-line px-4 py-4">
+            <div>
+              <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">HS code</div>
+              <div className="font-mono text-[22px] font-semibold">{fmtHs(c.hs.code6)}</div>
+              <div className="font-mono text-[11px] text-muted">confidence {Math.round(c.hs.confidence * 100)}%</div>
+            </div>
+            <div className="min-w-0">
+              <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Customs description</div>
+              <div className="mt-0.5 text-[13px] leading-snug">{c.goodsDescription}</div>
+              <div className="mt-1 text-[11.5px] text-muted">
+                Shipper wrote: <span className="font-mono text-ink-2">“{s.declared}”</span>
+              </div>
+            </div>
+            {mismatch && (
+              <div className="col-span-2 rounded-sm border border-hold/30 bg-hold-soft px-2.5 py-1.5 text-[12.5px] text-hold">
+                Invoice HS <span className="font-mono font-semibold">{fmtHs(declared)}</span> is wrong → <span className="font-mono font-semibold">{fmtHs(c.hs.code6)}</span>
+              </div>
+            )}
+            {flags.length > 0 && (
+              <div className="col-span-2 flex flex-wrap gap-1">
+                {flags.map((f) => (
+                  <Flag key={f.code} code={f.code} severity={f.severity} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Action */}
+        {s.comms && <Dispatch s={s} onApprove={onApprove} />}
+        {(s.contact || (r && r.decision.decision === "HOLD")) && <Outreach s={s} onContact={onContact} />}
+        {r && r.decision.decision === "HOLD" && <HoldAction s={s} onAnswer={onAnswer} />}
+        {r && r.decision.decision === "ESCALATE" && (
+          <div className="border-b border-line px-4 py-3">
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Question for the officer</div>
+            <div className="mt-1 text-[13px]">{r.decision.reasons[0]}</div>
+          </div>
+        )}
+
+        {/* Collapsed by default */}
+        {r && (
+          <>
+            <Section title="Agent trace" summary={<TraceSummary r={r} />}>
+              <div className="space-y-3">
+                <Timeline r={r} />
+                <AgentSteps r={r} />
+                <ModelTable byModel={r.metrics.llm.byModel} />
+              </div>
+            </Section>
+            <Section title="Messages" summary={r.decision.decision === "ESCALATE" ? "officer case file" : "to shipper"}>
+              <div className="space-y-3 text-[12.5px] leading-relaxed">
+                <div>
+                  <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">To shipper</div>
+                  <pre className="whitespace-pre-wrap font-sans">{r.decision.customerMessage}</pre>
+                </div>
+                <div>
+                  <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Officer case file</div>
+                  <pre className="whitespace-pre-wrap font-sans text-ink-2">{r.decision.officerSummary}</pre>
+                </div>
+              </div>
+            </Section>
+          </>
+        )}
+        <Section title="Shipper documents" summary={`${s.docs.length} file${s.docs.length === 1 ? "" : "s"}`}>
+          <Docs docs={s.docs} />
+        </Section>
+      </div>
+    </aside>
+  );
+}
+
+const CONTACT_LABEL: Record<string, string> = {
+  created: "Preparing outreach",
+  calling: "Calling shipper…",
+  in_call: "On the phone with the shipper",
+  call_unanswered: "Call not answered",
+  call_ended: "Call ended without the information",
+  messaged: "Telegram message + voice note sent with talk link",
+  link_opened: "Shipper opened the talk link",
+  talking: "Shipper talking to the agent (link)",
+  rescreening: "Answer received, re-screening…",
+  resolved: "Resolved by voice",
+  failed: "Outreach failed",
+};
+
+function Outreach({ s, onContact }: { s: Ship; onContact: (p: "call" | "message") => void }) {
+  const c = s.contact;
+  const active = c && !["resolved", "failed"].includes(c.status);
+  return (
+    <div className="border-b border-line px-4 py-3">
+      <div className="flex items-center gap-2">
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Shipper outreach</div>
+        {c && (
+          <span className={`text-[12px] font-medium ${c.status === "resolved" ? "text-clear" : c.status === "failed" ? "text-escalate" : "text-accent"}`}>
+            {active && <span className="blink mr-1">●</span>}
+            {CONTACT_LABEL[c.status] ?? c.status}
+          </span>
+        )}
+        {!active && s.run.result?.decision.decision === "HOLD" && (
+          <span className="ml-auto flex gap-1.5">
+            <button onClick={() => onContact("call")} className="rounded-sm bg-ink px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-ink-2">
+              Call shipper
+            </button>
+            <button onClick={() => onContact("message")} className="rounded-sm border border-line-strong px-2.5 py-1 text-[12px] font-semibold hover:bg-sunken">
+              Send Telegram
+            </button>
+          </span>
+        )}
+      </div>
+      {c?.note && <div className="mt-1 text-[12px] text-escalate">{c.note}</div>}
+      {c && c.transcript.length > 0 && (
+        <div className="mt-2 max-h-56 space-y-1 overflow-y-auto rounded-sm bg-sunken p-2">
+          {c.transcript.map((l, i) => (
+            <div key={i} className="text-[12px]">
+              <span className="font-mono text-[10.5px] text-faint">{new Date(l.at).toLocaleTimeString([], { hour12: false })} </span>
+              <span className={`font-semibold ${l.role === "agent" ? "text-accent" : l.role === "shipper" ? "text-ink" : "text-muted"}`}>
+                {l.role === "agent" ? "Agent" : l.role === "shipper" ? "Shipper" : "·"}
+              </span>{" "}
+              <span className={l.role === "system" ? "text-muted" : "text-ink"}>{l.text}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Dispatch({ s, onApprove }: { s: Ship; onApprove: () => void }) {
+  const c = s.comms!;
+  const t = new Date(c.at).toLocaleTimeString([], { hour12: false });
+  const pct = `${Math.round(c.confidence * 100)}%`;
+  const line =
+    c.status === "sent_auto"
+      ? { cls: "text-clear", text: `✓ Request sent to shipper automatically · ${t} · confidence ${pct} ≥ ${AUTO_SEND_MIN_CONF * 100}%` }
+      : c.status === "sent_manual"
+        ? { cls: "text-clear", text: `✓ Request approved by operator and sent · ${t}` }
+        : c.status === "replied"
+          ? { cls: "text-accent", text: `↺ Shipper replied${c.simulated ? " (simulated)" : ""} · re-screened automatically · ${t}` }
+          : c.status === "officer"
+            ? { cls: "text-escalate", text: `→ Case file routed to officer queue · ${t}` }
+            : { cls: "text-hold", text: `Held for review · confidence ${pct} is below the ${AUTO_SEND_MIN_CONF * 100}% auto-send threshold` };
+  return (
+    <div className="flex items-center gap-3 border-b border-line bg-sunken px-4 py-2.5">
+      <span className={`text-[12.5px] font-medium ${line.cls}`}>{line.text}</span>
+      {c.status === "review" && (
+        <button onClick={onApprove} className="ml-auto rounded-sm bg-ink px-3 py-1 text-[12px] font-semibold text-white hover:bg-ink-2">
+          Approve & send
+        </button>
+      )}
+    </div>
+  );
+}
+
+function HoldAction({ s, onAnswer }: { s: Ship; onAnswer: (t: string) => void }) {
+  const r = s.run.result!;
+  const actions = r.decision.requiredActions.filter((a) => !a.startsWith("Answer:")).map((a) => a.replace(/^Provide: /, ""));
+  const q = r.classification.questions[0];
+  const [answer, setAnswer] = useState(s.demoAnswer ? Object.values(s.demoAnswer)[0] : "");
+  const busy = s.run.status === "running";
+  return (
+    <div className="border-b border-line px-4 py-3">
+      <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Requested from shipper</div>
+      <ul className="mt-1 space-y-0.5 text-[13px]">
+        {actions.map((a, i) => (
+          <li key={i}>– {a}</li>
+        ))}
+        {q && <li>– {q.text}</li>}
+      </ul>
+      {q && (r.input?.round ?? 0) < 2 && s.comms?.status !== "replied" && (
+        <form
+          className="mt-2.5 flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (answer.trim()) onAnswer(answer.trim());
+          }}
+        >
+          <input
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+            placeholder="Enter shipper reply manually (optional)"
+            className="min-w-0 flex-1 rounded-sm border border-line-strong px-2.5 py-1.5 text-[13px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
+          />
+          <button disabled={busy || !answer.trim()} className="rounded-sm bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-ink-2 disabled:opacity-40">
+            {busy ? "Re-screening…" : "Re-screen"}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function Docs({ docs }: { docs: { kind: string; src: string }[] }) {
+  const [i, setI] = useState(0);
+  if (!docs.length) return <div className="text-muted">None</div>;
+  return (
+    <div>
+      <div className="mb-2 flex gap-1">
+        {docs.map((d, k) => (
+          <button key={d.src} onClick={() => setI(k)} className={`rounded-sm px-2 py-1 text-[11.5px] font-medium ${k === i ? "bg-ink text-white" : "bg-sunken text-ink-2 hover:bg-line"}`}>
+            {d.kind.replace(/_/g, " ")}
+          </button>
+        ))}
+      </div>
+      <img src={docs[i].src} alt={docs[i].kind} className="w-full border border-line" />
+    </div>
+  );
+}

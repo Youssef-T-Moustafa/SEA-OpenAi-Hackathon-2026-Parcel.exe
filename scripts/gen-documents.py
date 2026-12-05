@@ -85,10 +85,12 @@ def watermark(img):
     return out.convert("RGB")
 
 
-def header(d, title, ref, date):
+def header(d, title, ref, date, awb=None):
     d.text((70, 60), title, font=font(46, bold=True), fill=INK)
-    d.text((W - 420, 66), f"No. {ref}", font=font(22, mono=True), fill=INK)
-    d.text((W - 420, 98), f"Date: {date}", font=font(22, mono=True), fill=INK)
+    d.text((W - 420, 50), f"No. {ref}", font=font(22, mono=True), fill=INK)
+    d.text((W - 420, 80), f"Date: {date}", font=font(22, mono=True), fill=INK)
+    if awb:
+        d.text((W - 420, 110), f"AWB: {fmt_awb(awb)}", font=font(22, mono=True), fill=INK)
     d.line((70, 140, W - 70, 140), fill=INK, width=3)
 
 
@@ -118,7 +120,7 @@ def wrap(text, n):
 def invoice(s, spec, ref, date):
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
-    header(d, "COMMERCIAL INVOICE", ref, date)
+    header(d, "COMMERCIAL INVOICE", ref, date, s.get("awb"))
     o = s["input"]["originCountry"]
     shipper = SHIPPERS[o]
     party_block(d, 70, 170, "SHIPPER / EXPORTER", *shipper)
@@ -166,7 +168,7 @@ def invoice(s, spec, ref, date):
 def packing_list(s, spec, ref, date):
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
-    header(d, "PACKING LIST", ref, date)
+    header(d, "PACKING LIST", ref, date, s.get("awb"))
     o = s["input"]["originCountry"]
     party_block(d, 70, 170, "SHIPPER", *SHIPPERS[o])
     party_block(d, 650, 170, "CONSIGNEE", *CONSIGNEE)
@@ -190,12 +192,21 @@ def packing_list(s, spec, ref, date):
     return watermark(img)
 
 
+def awb_for(i):
+    base = 4417302150 + i * 7_391_237
+    return f"{base % 10_000_000_000:010d}"
+
+
+def fmt_awb(a):
+    return f"{a[0:2]} {a[2:6]} {a[6:10]}"
+
+
 def label(s, spec, ref, date):
     img = Image.new("RGB", (LW, LH), "white")
     d = ImageDraw.Draw(img)
     d.rectangle((10, 10, LW - 10, LH - 10), outline=INK, width=4)
     d.text((40, 30), "EXPRESS PARCEL · SAMPLE CARRIER", font=font(30, bold=True), fill=INK)
-    d.text((LW - 380, 36), f"AWB {ref}", font=font(26, mono=True), fill=INK)
+    d.text((LW - 330, 36), f"AWB {fmt_awb(ref)}", font=font(26, mono=True), fill=INK)
     d.line((10, 90, LW - 10, 90), fill=INK, width=3)
     o = s["input"]["originCountry"]
     party_block(d, 40, 110, "FROM", *SHIPPERS[o])
@@ -230,13 +241,15 @@ def main():
         os.makedirs(folder, exist_ok=True)
         ref = f"PX-26-{1200 + i * 7:05d}"
         date = "2026-12-04"
+        awb = awb_for(i)
+        s["awb"] = awb
         docs = []
         if spec["lines"]:
             invoice(s, spec, ref, date).save(os.path.join(folder, "commercial-invoice.png"), optimize=True)
             docs.append({"kind": "commercial_invoice", "path": f"/samples/{sid}/commercial-invoice.png"})
             packing_list(s, spec, ref, date).save(os.path.join(folder, "packing-list.png"), optimize=True)
             docs.append({"kind": "packing_list", "path": f"/samples/{sid}/packing-list.png"})
-        label(s, spec, "SC" + ref[-5:] + "MY", date).save(os.path.join(folder, "shipping-label.png"), optimize=True)
+        label(s, spec, awb, date).save(os.path.join(folder, "shipping-label.png"), optimize=True)
         docs.append({"kind": "shipping_label", "path": f"/samples/{sid}/shipping-label.png"})
         photo = os.path.join(folder, "product-photo.jpg")
         if os.path.exists(photo):
