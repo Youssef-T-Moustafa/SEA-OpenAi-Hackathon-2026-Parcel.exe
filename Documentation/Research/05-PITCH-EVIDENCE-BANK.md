@@ -1,5 +1,5 @@
 # Six-minute pitch evidence and judge Q&A
-Audit: 5 December 2026. [SOURCES.md](SOURCES.md) is the canonical ledger; [02-PROBLEM-EVIDENCE.md](02-PROBLEM-EVIDENCE.md) holds five verified context numbers and the financial model. No MEASURED product results are established by this research audit. The 360-second pitch and two-minute Q&A plan remains in [team demo plan](../Context.md).
+Audit: 5 December 2026. [SOURCES.md](SOURCES.md) is the canonical ledger; [02-PROBLEM-EVIDENCE.md](02-PROBLEM-EVIDENCE.md) holds the verified numbers and checked calculation definitions. No MEASURED product results are established by this research audit. The 360-second pitch and two-minute Q&A plan remains in [team demo plan](../Context.md).
 
 ## Immediate pitch-team briefing
 When shipment documents disagree, a coordinator must establish the issue, get the responsible party to correct it and check again. ParcelExe focuses on that loop. The coordinator sees the evidence, next action and unresolved decisions; the shipper gets a focused correction page and uploads a revision. In our proposed demo, the agent selects bounded actions, rechecks the new document and changes its plan when new evidence appears. People still confirm facts and make specialist decisions. Existing platforms already automate parts of trade compliance; our test is whether this focused workflow reduces coordinator effort while keeping decisions inspectable.
@@ -9,9 +9,9 @@ Replace “proposed demo” only after it works. Do not imply that the agent aut
 ## Evidence to put on slides
 - Optional scale: “Malaysia recorded about RM 3.06 trillion in goods trade in 2025” [MKT-01, S47]. National context, not TAM or product savings. For a current opening, substitute “about RM 3.35 trillion in January–October 2026” [MKT-06, S67], explicitly provisional. At most one or two market numbers.
 - Problem: carrier guidance establishes missing/inaccurate information and requests for clarification [OP-01, S04, S06]. No supported Malaysia-wide exception rate.
-- Domain: a plausible regulated kettle category and a model mismatch support focused evidence retrieval and escalation [REG-03–REG-05]. Historical tariff evidence supports a classification question, not definitive current duty.
+- Domain: a plausible regulated kettle category and a model mismatch support focused evidence retrieval and escalation [REG-03–REG-05]. Current national kettle rates and their conditions are verified in03 and SOURCES; shipment-specific eligibility still needs evidence.
 - Product: show one actual correction loop, one changed plan and one human boundary.
-- Impact: show actual synthetic evaluation counts when available. Hypothetical economics must be labelled ASSUMPTION/CALCULATED; the base scenario releases 15 hours/month but losesMYR187.50/month in cash after modeled operating cost.
+- Impact: show actual synthetic evaluation counts when available. Use observed effort and costs only. Earlier hypothetical economics are archived in06 and are excluded from the working facts.
 - Codex: actual tickets, commits, tests and a caught integration defect. Documentation is not evidence of executed engineering.
 
 Footnote each external claim with publisher, reporting period, source title, page/section and URL from the ledger. Access date is 5 December 2026; it is not a publication date. No logos implying endorsement.

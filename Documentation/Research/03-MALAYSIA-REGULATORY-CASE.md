@@ -1,81 +1,124 @@
-# Malaysia regulatory reference and shipment scenarios
-Audit: 5 December 2026. Scope: proposed commercial air import of household kettles from China to KLIA, Peninsular Malaysia. This is a bounded research pack, not a legal determination. Claim IDs and inspected source locations are in [SOURCES.md](SOURCES.md). Historical rule support does not establish all current amendments or shipment-specific applicability. Post-2023 amendments exist, including inspected P.U.(A)151/2026 and 338/2026 [REG-10, S69, S70]; the external report's two-amendment summary is stale. These inspections do not establish a consolidated current kettle rule.
+# Verified Malaysia and cross-border rule reference
+Checked 5 December 2026. Working file 2 of 2; [numbers and calculations](02-PROBLEM-EVIDENCE.md) is file 1. This file states verified provisions and inspected document facts. Conditions are part of each rule. It does not assign a shipment an approval that its documents do not establish.
 
-## Requirements and their authority
-| Topic | Verified reference and applicability | Demo consequence |
+## Declaration, valuation and regional origin
+
+| Topic | Confirmed rule | Primary evidence |
 |---|---|---|
-| Declaration and documents [REG-01] | RMCD's 2023 guide describes accurate K1 declaration with invoice, packing list and AWB/BOL; origin certificates and permits depend on the goods/regime [S54]. | Compare the same consignment and units; do not turn every carrier checklist item into a universal legal requirement. |
-| Classification [REG-02] | HS shares six digits internationally [S52]. The 2023 import order distinguishes kettle 8516.79.10 00 from coffee/tea maker 8516.71.00 00 [S55, p 244]. | Sample 8516.71 needs specialist review. Historical heading evidence supports a candidate, not a binding current code or duty rate. |
-| Regulated commodity [REG-03] | ST's 2024 guideline lists portable liquid-heating equipment including kettles up to 15 litres [S56, p 25]. | The 1.7L mains kettle plausibly fits; verify exact use, construction, territory, importer and exemptions. This applicability is an inference. |
-| Approval process [REG-04] | ST section 6.2 requires importer registration before CoA and identifies equipment/brand/model [S57, pp 49–50]. Conditional Release Letter routes exist [S19]. | Request existing applicable evidence; do not invent an exemption or suggest the agent can issue an approval. A 100-unit commercial resale batch has no demonstrated exemption here. |
-| Testing and marking [REG-05] | ST section 6.2 E specifies SIRIM consignment testing OR Product Certification Scheme within CoA validity, with marking obligations [S57]. FAQ describes post-arrival/clearance testing and labels before sale [S18]. | Do not present consignment testing as the only route, or every post-import obligation as a pre-clearance document blocker. |
-| Value and FX [REG-07] | RMCD valuation regulations use transaction value subject to conditions/adjustments and official conversion rules [S58, regs 4,5,13]. | USD 2,725 invoice total is not automatically the final customs value. Establish freight/insurance inclusion, valuation basis and official FX; never add included freight twice. |
-| Duty/sales tax [REG-08] | Current kettle tariff, preference, exemptions and sales-tax rate remain UNVERIFIED. Historical 2019 sales-tax guide indexed paragraph describes customs value plus duty and excise, if any [S59]; full/current verification incomplete. | No invented flat 5%/10%, landed-cost promise or numeric tax calculation. |
-| Origin and ASEAN [REG-09] | RMCD distinguishes ATIGA Form D/e-Form D, ACFTA Form E and RCEP proof pathways [S60]. ASEAN announced e-Form D exchange from January 2024 with technical fallback [S61]. | China dispatch does not prove origin or preference; investigate ACFTA/RCEP where eligible. ATIGA is not automatic because Malaysia is in ASEAN. Each lane needs its own rules. |
-| Existing infrastructure [REG-06] | RMCD PAP supports conditional pre-arrival air/sea processing [S11]; MyCIEDS supports document submission after declaration, with AEO and already-submitted NSW/ePermit exceptions [S12]. | Complement these systems. No public filing API or authorized integration was verified. A reported January 2026 rollout plan is not evidence of completed rollout. |
+| Import documents | RMCD's import guide describes K1 with invoice, packing list and AWB/bill of lading; permits and origin documents depend on the goods and treatment claimed. | [RMCD guide][S54], pp 2–3, steps 3–4. |
+| Customs value | Transaction value is subject to the valuation regulations' conditions and adjustments. Freight/insurance already included in the price must not be added again. Currency conversion uses the prescribed customs basis. | [RMCD valuation regulations][S58], regulations 4,5,13. |
+| Ad valorem duty | Duty = legally determined customs value × applicable percentage. Specific duties instead use the prescribed amount per unit. | [Customs Duties Order 2025][S118], paragraph 3, p 5. |
+| Import sales-tax base | For imported taxable goods: **customs value + import duty + excise duty, if any**. Percentage sales tax applies to this base. | [Sales Tax Act 2018][S109], sections 9(2),10, p 20. |
+| Preferential origin | A preferential rate applies to goods meeting the relevant agreement's origin rules and proof requirements. The dispatch address alone does not establish this. | [RMCD origin FAQ][S60], questions 4–6,11–12. |
+| ASEAN route | ATIGA uses Form D/e-Form D or the applicable certified-exporter origin declaration. ASEAN announced full e-Form D exchange from **1 January 2024**, retaining paper for technical issues. | [RMCD FAQ][S60]; [ASEAN announcement][S61], p 1. |
+| China route | ACFTA and RCEP are separate preference pathways. RMCD lists **Form E for ACFTA** and RCEP proof of origin. ATIGA is not the default for China-origin goods. | [RMCD FAQ][S60], questions 11–12; [ACFTA order][S119], paragraphs 2–4. |
+| Contract terms | **CIF is an Incoterms sea/inland-waterway rule.** An air-freight invoice labelled CIF has a transport-term mismatch. “CIF value” in customs valuation is a separate use of the term. | [ICC CIF rule][S62], explanatory note 2; [ACFTA order][S119], First Schedule article 1(b). |
 
-## Responsibility and readiness
-Agent: extract with locations, run comparisons, retrieve scoped evidence, choose allowed clarification/recheck/escalation tools and keep versioned history. Deterministic code: arithmetic, access restrictions, stale-version checks and readiness gates. Shipper: confirm commercial truth and supply authorized corrected documents. Coordinator/specialist: resolve ambiguity, classify goods and interpret disputed permits/value; authorize any consequential external action. Customs/regulators retain their authority.
+## Malaysia's two distinct low-value tests
 
-A company SOP is an explicitly fictional routing policy; it cannot waive law. A matching approval PDF is not authentic merely because fields match. Missing or unverifiable mandatory evidence stays review required. “Document checks passed within scope” is different from customs release or permission to sell. External messages, authority lookups and filing are simulated unless actually authorized and implemented.
+| Test | Confirmed threshold, basis and treatment |
+|---|---|
+| Sales tax on online low-value goods (LVG) | Qualifying goods sold at **MYR 500 or less**, brought into Malaysia by land, sea or air; **10%** on sale value excluding tax/duty, freight, insurance and other charges. Tax imposition began **1 January 2024**. Registered sellers collect it. |
+| Seller registration | LVG sale value brought into Malaysia **exceeding MYR 500,000 over 12 months** triggers registration. This is a seller threshold, not a consignment threshold. |
+| Import de minimis | Separate relief for qualifying air courier/postal consignments through the prescribed airports with **CIF value not exceeding MYR 500 per consignment**, subject to the exemption orders' conditions. It is not a land/sea relief. |
+| Exclusions and permits | LVG excludes the tobacco, alcohol, smoking/vaping goods specified in the FAQ. Payment of LVG tax does not remove import prohibitions or permit obligations. Retain proof of prior LVG tax to apply the relevant import treatment. |
 
-## Audit of the supplied archive [SAMPLE-01–SAMPLE-05]
-Source: user-provided `parcelexe-sample-documents.zip`, SHA256 `64d4cea92ba10572e5830ecfa05854a3a33eb1d1d6ccb6abf64d10ab5d273e5b`. Nine one-page PDFs, optional listing and expectation JSON reviewed; originals unchanged. Dates in November/December 2026 are a historical replay on the audit date, not a live shipment.
+Sources: [RMCD current LVG FAQ][S71], definition/rate/registration/import sections; [LVG Guide V2.1][S72], 1 August 2024, overview and paragraphs 15–18. The two MYR 500 tests have different valuation bases. **“Under MYR 500 means tax-free” is incorrect.**
 
-- “Good” set: invoice 100 × USD 25 = USD 2,500; freight USD 210 + insurance USD 15 = total USD 2,725. Packing list 10 cartons × 10 = 100 units, net 120 kg/gross 150 kg. AWB 10 pieces, gross 150 kg, chargeable 180 kg. With the fixture's divisor 6000, 10 × 60 × 45 × 40 / 6000 = 180 kg: chargeable greater than gross is legitimate.
-- “Problem” revision 1: invoice 100 units with vague “Household items” and HS8516.71; packing list 12 cartons ×10=120 units, net 144 kg/gross 150 kg; AWB10 pieces/gross 150 kg/chargeable 180 kg. Permit modelKT150 differs from packing-listKT170. Consignee abbreviation with matching address is an identity question, not proof of a different company.
-- Supplied revised packing list: 100 units/10 cartons/net 100 kg/gross 125 kg. It resolves quantity AND carton count but introduces a 25 kg gross-weight conflict with AWB150 kg. Net-weight change alone is not another contradiction without an authoritative comparison. Other issues remain.
-- Twelve identically sized cartons imply 216 kg dimensional weight under the same divisor, but that stems from the carton discrepancy; avoid counting one cause as multiple independent defects. AWB “pieces” must first be mapped to cartons for this case; it is not a universal equivalence.
-- Every invoice uses CIF despite air carriage. ICC's CIF rule is sea/inland-waterway only [S62; S53 explanation]. The “good” JSON oracle missed this. Treat it as a draft expectation, not truth.
-- Optional earbuds listing compares USD 3 declared value with MYR 129 retail. No separate supporting invoice, exchange basis or matched commercial transaction establishes undervaluation/fraud. Earbuds would require separate radio/battery/transport research; defer.
-- “Good” and “problem” sets reuse references. Keep distinct case IDs so fixtures never merge. Keep oracle labels outside runtime model/retrieval context.
+## Electric kettles: verified national line, rates and approval route
 
-## Two coherent scenarios for event-day fixture preparation
-These are documentation designs, not newly created PDFs or approved product scope. Preserve the original archive and record any permitted fixture revisions. Contradictions in scenario B are intentional and precisely adjudicated.
+For the tariff entry describing electric kettles:
 
-| Field | A: KETTLE-CLEAN | B: KETTLE-EXCEPTION |
+- **8516.79.10 00 — Kettles; ordinary import duty 20%.** Coffee/tea makers occupy **8516.71.00 00**. The [Customs Duties Order 2025][S118], p 1102, establishes both entries; effective **1 November 2025**, it revoked the 2022 order.
+- **ACFTA duty 0% for qualifying originating goods** under that same kettle line. The [ACFTA 2024 order][S119], p 660, specifies 2025 and subsequent years; paragraphs 3–4 and the origin schedules govern eligibility. A China dispatch address is insufficient.
+- **Ordinary sales-tax rate 10% for the kettle line, without an applicable exemption.** The [2025 rate order][S110], paragraph 2, sets the residual 10% rate; 8516 is absent from its reduced-rate schedules and the [goods-exemption schedule][S111]. The listed 2025/2026 amendments were checked: [199][S112], [399][S114], [281][S116] for rates; [200][S113], [400][S115], [276][S117] for exempt goods. No kettle entry is added by those amendments. Specific person/regime exemptions require their own evidence.
+- ST's guideline lists **portable liquid-heating appliances, including kettles up to 15 litres**. Importer/manufacturer registration precedes CoA; equipment, brand and model must be identified correctly. The compliance routes include **SIRIM consignment testing or Product Certification Scheme**, with marking obligations. [ST guideline][S56], category 12, p 25; [CoA procedure][S57], section 6.2, pp 49–50.
+- The import order's electrical-apparatus provisions were amended to **Certificate of Approval or release letter** and distinguish **ST for Peninsular Malaysia/Labuan** from **ECoS for Sabah**. [P.U.(A)218/2024][S120], paragraph 2(a)–(b), pp 6–7; read with [the principal order][S55], Fourth Schedule Part II item 3. The principal order separately names the Sarawak authority.
+- The 13 amendments listed in [RMCD's import-order index][S121] were inspected through P.U.(A)338/2026. The amendment inventory and clause effects are preserved in [SOURCES.md](SOURCES.md#current-law-verification-addendum). This supersedes the earlier historical-only kettle research.
+
+These are schedule rates and approval rules. Selecting a preference, authenticating a permit, or determining the shipment's customs value requires the corresponding evidence. No made-up FX or tax total is supplied.
+
+## The team's sample categories: verified distinctions
+
+Codes below identify published HS descriptions, not rulings for an underspecified item. Read the stated product attributes before using a line.
+
+| Sample | Verified distinction the research establishes | Source |
 |---|---|---|
-| Lane/product | China → KLIA; declared China origin to be evidenced; 1.7L, 220–240V, 1850W, KT170 | Same product/lane, distinct case identity |
-| Commercial facts | 100 units × USD 25; goods 2,500 + freight 210 + insurance 15 = USD 2,725 | Same invoice arithmetic; vague goods description and suspect HS remain explicit issues |
-| Initial packing/transport | 10 cartons ×10; net 120 kg, gross 150 kg; AWB10 pieces/gross 150 kg/chargeable 180 kg | Packing 120 units/12 cartons/net 144 kg/gross 150 kg; AWB10 pieces/gross 150 kg/chargeable 180 kg |
-| Terms | Propose commercially agreed CIP named KLIA cargo terminal, Malaysia, Incoterms 2020; verify insurance conditions | Same proposed terms correction, requiring parties' agreement; never silently rewrite a contract |
-| Classification/approval | Candidate kettle heading from historical source; matching synthetic KT170 approval clearly labelled, authenticity unverified | Supplied KT150 approval mismatch plus uncertain classification; specialist decision required |
-| Expected end | Arithmetic/consistency pass within scope; permit authenticity/current legal applicability still review required | After supplied revision: quantity/cartons resolved; gross 125 vs 150 newly conflicting; other blockers retained |
+| S1 Bluetooth earbuds | HS **8518.30** covers headphones/earphones. Radio approval and lithium-battery transport are separate checks. SIRIM's personal special-approval route explicitly covers Wi-Fi/Bluetooth hybrid products. | [WCO ch 85][S75]; [SIRIM personal route][S78]. |
+| S2 spare parts | Classification follows the General Rules and relevant section/chapter notes; the words “spare parts” do not identify material, function or host equipment. | [Customs Duties Order][S118], paragraph 4/Second Schedule. |
+| S3 cotton T-shirts | **6109.10** is the cotton subdivision of knitted/crocheted T-shirts, singlets and other vests. Textile mixtures have composition rules. | [WCO ch 61][S90], p 5; [Section XI][S91], note 2. |
+| S4 power bank | Lithium-ion accumulators: **8507.60**. Power banks travel as standalone batteries, **UN3480 / PI965**, not batteries contained in equipment. | [WCO ch 85][S75]; [IATA 2026 guidance][S83], pp 4–5,10,22. |
+| S5 vitamin gummies | NPRA's July 2026 guidance includes conventional gummy forms in food examples. Food–drug classification depends on formulation, presentation and claims; “vitamin” alone does not establish drug registration. | [NPRA FDI guidance][S99], p 2 section 2.4 and sections 3–4. |
+| S6 skincare serum | Heading **33.04** covers nonmedicinal skincare preparations; **3304.99** is its other subdivision. Cosmetic notification requires the relevant holder, validity and import authorization, not merely a printed number. | [WCO ch 33][S94]; [NPRA notification][S100], sections 2.1,2.2,2.7–2.10. |
+| S7 roasted coffee | **0901.21** = not decaffeinated; **0901.22** = decaffeinated. The import order distinguishes Peninsular Malaysia/Labuan inspection and approval from Sabah/Sarawak permit and agricultural inspection requirements for its roasted-coffee entry. | [WCO ch 9][S95]; [import order][S55], Third Schedule Part I item 28(2), pp 124–125, checked against listed amendments. |
+| S8 laptop | **8471.30** requires a portable ADP machine weighing ≤10 kg with at least CPU, keyboard and display. Customs transaction-value rules do not equate an online retail listing with the actual imported transaction. | [WCO ch 84][S76], p 26; [RMCD valuation][S58]. |
+| S9 handbag | **4202.21** identifies handbags with leather/composition-leather outer surface; other outer surfaces use other subdivisions. Trademark offences have statutory elements; a logo and low price alone do not establish those elements. | [WCO ch 42][S77], p 2; [Trademarks Act][S82], sections 6,93–94. |
+| S10 running shoes | **6404.11** includes the specified sports/training footwear with textile uppers and rubber/plastics soles; **6404.19** is other footwear within that heading. Material rules and design matter. | [WCO ch 64][S96], note 4, subheading note 1, p 3. |
+| S11 ceramic mugs | **6911.10** covers porcelain/china tableware; **6912.00** covers other ceramic tableware. MOH's import guideline requires consignment lead/cadmium analysis and describes Hold, Test & Release for missing/unrecognized evidence. The 2026 regulation updates the testing criteria. | [WCO ch 69][S97]; [MOH guideline][S105], section 4; [P.U.(A)48/2026][S106], effective 1 August 2026. |
+| S12 documents, 8.2 kg | A weight measurement alone does not identify the contents or establish a document contradiction. Classification still requires the goods description and applicable classification rules. | [Customs Duties Order][S118], paragraph 4/Second Schedule; logical evidence requirement. |
+| S13 medicines | Heading **30.04** has ingredient-specific subdivisions; **3004.90** is not a universal medicine code. NPRA distinguishes personal luggage from medicines imported by post. | [WCO ch 30][S98]; [NPRA FAQ][S101], General Information Q4; [MOH traveller guide][S102]. |
 
-Scenario B adaptive sequence: model selects precise clarification → shipper confirms facts and uploads revision 2 → invalidate checks using revision 1 → re-extract and compare → detect resolved issues and new gross-weight conflict → change plan to weight clarification plus remaining specialist review. Coordinator and shipper views reflect the same case. Human determines actual weight and which authorized source must change; the agent cannot guess it.
+Battery arithmetic: **Wh = mAh × nominal V / 1,000**. At a documented 3.7 V, 20,000 mAh = 74 Wh; USB output voltage is not a substitute for nominal cell voltage. IATA's standalone lithium-ion cargo baseline is ≤30% state of charge and cargo-aircraft carriage, with special approvals/exceptions governed separately. PI965 includes a dangerous-goods declaration; PI967 equipment-contained batteries follow different provisions [S83].
 
-The archive contains no final fully corrected sequence. If the team wants a later consistency-passing revision, create it during the permitted build window only after declaring the underlying synthetic facts. Never narrate that outcome as already supplied or measured.
+ST states equipment operating entirely on batteries/USB extra-low voltage does not require its CoA; separately supplied mains adapters have their own approval rules. This does not waive communications or dangerous-goods controls. [ST battery FAQ][S79]; [adapter FAQ][S81].
 
-## What must remain unresolved
-Current consolidated import orders/amendments, binding classification, tariff/tax/exemption rates, specific approval validity/holder/model/consignment coverage and authenticity, insurance/contract terms, actual origin entitlement, broker validation and lawful filing access. These gaps support a credible escalation demonstration; they do not justify fake regulatory certainty.
+## Supplied PDFs: concrete findings
 
-## Team Context bank:13-sample research matrix
-This expands research to the team's proposed parcels without approving a scope change or replacing the audited kettle packet. Sample IDs here are the Context bank's S1–S13, not source-ledger IDs. No current national tariff extension or product-specific ruling is implied.
+The original synthetic archive was inspected without modifying its PDFs. Hash and reproduced arithmetic are in file 1.
 
-| Team sample | Supported candidate and branch | Evidence needed / safe outcome | Sources |
-|---|---|---|---|
-| S1 Bluetooth earbuds | 8518.30 candidate; communications and battery checks separate | Brand/model, personal/resale, approval route, battery configuration. Naming goods cannot alone end HOLD. | S75, S78; S55 pp 266–269 |
-| S2 spare parts | Insufficient information for a code | Exact component/material/use and host equipment; unresolved→specialist review. | HS method S52 |
-| S3 cotton knit T-shirts | 6109.10 candidate for ordinary cotton knitted/crocheted T-shirts | Fibre percentages/construction/design; define new 100%cotton clean fixture explicitly. Scoped pass, not universal clearance. | S90, S91 |
-| S4 power bank | 8507.60 if lithium-ion; UN3480/PI965 cargo branch | Chemistry, model, nominalV/ratedWh, quantity/condition, packaging, test/transport evidence and operator acceptance. Hold for DG-qualified review. BatteryUSB alone is not blanket STCoA. | S75, S79–S83 |
-| S5 vitaminC gummies | Food/drug category unresolved;1704/2106 candidates, not definitive 2106.90 | Ingredients/dose/claims/label/form and 120 pieces versus packs. Conventional gummy forms occur in NPRA food examples; do not invent supplement-registration rule. | S92, S93, S99 |
-| S6 skincare serum | 3304.99 if nonmedicinal skincare | Commercial cosmetic notification/holder/import authority and validity; ingredients/claims/category.12 bottles alone do not establish commercial purpose. | S94, S100 |
-| S7 roasted coffee | 0901.21 nondecaf or 0901.22 decaf; MYextension unresolved | Additives, presentation, destination territory, purpose and food/MAQIS entry evidence. Hold until applicable checks established. | S95, S103, S104; S55 pp 124–125 |
-| S8 laptopUSD20 | 8471.30 only if portableADP conditions match | Full laptop/parts,≤10 kg, processor/keyboard/display, used/broken/new, transaction evidence, radio/battery/adapter. Clarify, not fraud finding. | S76, S55, S79–S81, S58 |
-| S9 luxury-logo handbag | 4202.21 if outer surface leather/composition leather | Material/species, provenance, quantity/purpose and authenticity evidence. Price/logo alone cannot prove counterfeit. | S77, S82 |
-| S10 running shoes | 6404.11 plausible;6404.19 alternative | Actual upper/sole materials under surface rules and running/training design. No simplistic no-spikes exclusion. Define clean fixture precisely. | S96 |
-| S11 ceramic mugs | 6911.10 porcelain/china versus 6912.00 other ceramic | Food-contact/material facts and applicable lead/cadmium analysis. Blanket clean outcome rejected. | S97, S105–S107 |
-| S12 documents 8.2 kg | Weight alone supplies no contradiction or code | Actual contents, packing/count, value/purpose and carrier-service eligibility. Clarify before escalation; legitimate heavy papers are a negative control. | Research inference; no universal weight rule verified |
-| S13 medicines | No default 3004.90; ingredient-specific headings | Exact product/ingredients/strength/form/quantity, registration/import route, purpose and postal/baggage distinction. Hold progression and specialist review. | S98, S101, S102 |
+| Check | Original problem packet | Supplied revised packing list |
+|---|---|---|
+| Quantity | Invoice **100**, packing list **120**: conflict | **100**: quantity conflict resolved |
+| Packages | Packing list **12 cartons**, AWB **10 pieces**; the fixture maps pieces to cartons | **10 cartons**: fixture package conflict resolved |
+| Gross weight | Packing list/AWB both **150 kg** | Packing list **125 kg**, AWB **150 kg**: new **25 kg** conflict |
+| Approval model | Permit **KT150**, goods **KT170** | Packing-list revision does not resolve the approval mismatch |
+| Transport term | Invoice says **CIF**, shipment is by air | Packing-list revision does not change the invoice term |
 
-### Battery cargo: use the correct regime [TEAM-04]
-IATA2026 guidance identifies ordinary power banks as standalone lithium-ion batteries, UN3480/PI965. Baseline cargo conditions include≤30%state-of-charge and prohibition on ordinary passenger-aircraft cargo; operator/state exceptions need qualified review. A Shipper's DG Declaration applies on this path. Equipment-contained batteries have different provisions; do not transpose PI965 or PI966 requirements wholesale to PI967.
+The original “good” packet also has the CIF/air mismatch. Its gross 150 kg and chargeable 180 kg are different measurements, not inherently a conflict. The archive contains no final fully corrected packet. These are verified fixture findings, not claims about a running agent.
 
-`Wh = mAh × nominalV /1000`:20,000 mAh gives 74Wh only with evidenced 3.7V nominal voltage, not USB output voltage. UN38.3 test-summary availability does not mean paper must accompany every consignment. SourceS83 is guidance, not a substitute for full applicable packing/label/training rules and carrier acceptance. No passenger-baggage allowance is a commercialcargo approval.
+Full source metadata, archived hypotheses and unresolved shipment-specific evidence remain in the [ledger](SOURCES.md) and [audit archive](06-RESEARCH-GAPS.md). Neither is mandatory reading for using these two references.
 
-### Product-specific caveats
-- **Food and medicines:** regulatory categorization and HS classification are separate. NPRA's July 2026 FDI guidance includes conventional gummies among food examples; precise formulation/claims can change the branch. Personal medicine baggage provisions do not automatically cover post [S99, S101, S102].
-- **Coffee:** S55's historical roasted-coffee provisions distinguish PeninsularMalaysia/Labuan inspection/approval from Sabah/Sarawak permit plus agricultural checks. Reconcile current amendments. MOH entry checks through FoSIM do not mean every food requires an MOH import permit, or that other agencies' controls disappear [S103, S104].
-- **Ceramic foodware:** MOH guideline§4 describes consignment lead/cadmium analysis and Hold, Test&Release where evidence is missing/unrecognized. The 2026 amendment updates Reg 28/testing criteria; do not hard-code the older table. Voluntary registration is separate from mandatory food-contact compliance [S105–S107].
-- **IP:** the Trademarks Act's narrow small-noncommercial-consignment exception concerns that Part's border measures; it is not blanket permission for counterfeits. No price threshold proves infringement [S82].
-- **LVG versus de minimis [REG-11]:** RMCD's current FAQ states 10%LVG sales tax, qualifying sold goods≤MYR 500, and seller registration aboveMYR500,000/12 months. Import de minimis uses a separate CIF-per-consignment and air-courier/postal test; point-of-sale tax does not waive permits. Excluded goods and proof of prior tax matter [S71, S72]. No generic “underRM500 means tax-free” or automatic application to the 100-kettle packet.
+[S54]: https://www.customs.gov.my/images/03-import/import/panduan_ringkas_prosedur_import_2023.pdf
+[S58]: https://www.customs.gov.my/en/procedure/technical-services
+[S118]: https://www.customs.gov.my/images/06-prosedur/perintah-kastam/perintah/PUA_384.pdf
+[S109]: https://lom.agc.gov.my/ilims/upload/portal/akta/outputaktap/2039373_BI/ACT%20806%20-%20FINAL%2030.12.2024.pdf
+[S60]: https://www.customs.gov.my/en/business/facilitation/rules-of-origin-roo/faq-rules-of-origin?highlight=WyJjb20iXQ%3D%3D
+[S61]: https://asean.org/wp-content/uploads/2024/01/Full-Implementation-of-e-Form-D-Final.pdf
+[S119]: https://www.customs.gov.my/images/06-prosedur/perintah-kastam/perjanjian/PUA454_2024.pdf
+[S62]: https://library.iccwbo.org/content/tfb/BOOKS/BK_0049/BK_0049_05_RulesSea.htm?AGENT=ICC_HQ
+[S71]: https://mylvg.customs.gov.my/FAQ
+[S72]: https://mylvg.customs.gov.my/uploads/Guide%20Sales%20Tax%20on%20LVG%20Guide%20as%20of%201%C2%A0August%C2%A02024.pdf
+[S110]: https://mysst.customs.gov.my/wp-content/uploads/2025/07/1-PUA-170_2025.pdf
+[S111]: https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/2905101/PUA%20171%20(2025).pdf
+[S112]: https://mysst.customs.gov.my/wp-content/uploads/2025/07/2-PUA-199.2025.pdf
+[S114]: https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/SST%20Orders/PUA%20399%20(2025)%20(1).pdf
+[S116]: https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/SST%20Orders/PUA%20281%20PERINTAH%20CUKAI%20JUALAN%20(KADAR%20CUKAI%20JUALAN)%20(PINDAAN)%202026.pdf
+[S113]: https://mysst.customs.gov.my/wp-content/uploads/2025/07/4-PUA-200_2025.pdf
+[S115]: https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/SST%20Orders/PUA%20400%20(2025).pdf
+[S117]: https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/SST%20Orders/PUA%20276%20PERINTAH%20CUKAI%20JUALAN%20(ORANG%20YANG%20DIKECUALIKAN).pdf
+[S56]: https://www.st.gov.my/contents/files/download/158/Guidelines%20for%20the%20Approval%20of%20Electrical%20Equipment%20%282024%20Edition%29.pdf
+[S57]: https://www.st.gov.my/sites/default/files/2026-11/New-Application-to-Import-Manufacture-(CoA)_0.pdf
+[S120]: https://www.customs.gov.my/images/06-prosedur/perintah-kastam/larangan-import/PUA218_2024.pdf
+[S55]: https://www.customs.gov.my/images/06-prosedur/perintah-kastam/larangan-import/PUA117-perintah_kastamlarangan_mengenai_import_2023.pdf
+[S121]: https://www.customs.gov.my/en/procedure/customs/customs
+[S75]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/1685_2022e.pdf
+[S78]: https://www.sirim-qas.com.my/introduction-of-special-approval-sa-and-clearance-letter-cl-for-personal-application/
+[S90]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/1161_2022e.pdf?la=en
+[S91]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/1100_2022e.pdf?la=en
+[S83]: https://www.iata.org/contentassets/05e6d8742b0047259bf3a700bc9d42b9/lithium-battery-guidance-document.pdf
+[S99]: https://www.npra.gov.my/easyarticles/images/users/1153/drgd_appendices/APPENDIX-1-Food-Drug-Interphase-FDI-Products.pdf
+[S94]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/0633_2022e.pdf?la=en
+[S100]: https://www.npra.gov.my/index.php/en/component/content/article/147-english/guidelines-cosmetic/1595-2-0-cosmetic-notification?Itemid=1391
+[S95]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/0209_2022e.pdf?la=en
+[S76]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/1684_2022e.pdf?la=en
+[S77]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/0842_2022e.pdf
+[S82]: https://lom.agc.gov.my/ilims/upload/portal/akta/outputaktap/753889_BI/TRADEMARKS%20ACT%202019.pdf
+[S96]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/1264_2022e.pdf?la=en
+[S97]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/1369_2022e.pdf?la=en
+[S105]: https://hq.moh.gov.my/fsq/xs/dl.php?filename=Guidelines+on+importation+of+ceramic+ware.pdf
+[S106]: https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3322132/PUA%2048_2026.pdf
+[S98]: https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/nomenclature/instruments-and-tools/hs-nomenclature-2022/2022/0630_2022e.pdf?la=en
+[S101]: https://npra.gov.my/index.php/en/component/sppagebuilder/988-faq-main-thms-and-natural-product.html
+[S102]: https://pharmacy.moh.gov.my/sites/default/files/document-upload/travellers-guide-bringing-medication-malaysia-personal-use-edited-16012019.pdf
+[S79]: https://www.st.gov.my/does-equipment-operates-entirely-batteries-require-certificate-approval-coa
+[S81]: https://www.st.gov.my/can-adapters-be-sold-without-obtaining-approval-energy-commission-suruhanjaya-tenaga
