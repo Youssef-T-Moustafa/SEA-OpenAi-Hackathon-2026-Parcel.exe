@@ -96,6 +96,8 @@ MCMC publishes an **international category without inbound/outbound columns**. T
 
 **2026 coverage:** Q2 is the latest release linked on the [MCMC quarterly index][S136] when checked on 5 December 2026. July–December parcel counts and a full-year 2026 total are not established. The report describes a Parcel Analytics Dashboard [S134, printed pp 147–148], but its existence is not evidence of a public monthly dataset; no monthly export was retrieved.
 
+Further checks of the national data catalogue and UN/UPU sources did not supply the missing observed monthly parcel split. The [source index records the checks and a precise data-owner request](SOURCES.md#further-checks-for-the-missing-monthly-parcel-series). That request is prepared, not sent; this gap remains open.
+
 **Ready-to-use parcel pitch:** “Malaysia's licensed couriers handled 6.8646 million international packages and parcels in the first half of 2026—an average of 1.1441 million per month.” [S133] These are physical courier items; do not add them to customs declarations or use the K1/K2 ratio to invent an inbound/outbound parcel split. Neither series establishes documentation-error rates, eligible app cases or TAM.
 
 ## Document-processing context: separate populations

@@ -128,6 +128,28 @@ Reproduction and unresolved differences:
 - S132 revises Q1 2025 parcels; summing revised Q1 with Q2–Q4 gives domestic 1,513,592,700 and international 17,361,700. H1 2026 sums are 901,829,400 / 6,864,600. Multiply source thousands by 1,000 before summing; conversions do not add precision. This supersedes discovery articles using unrevised Q1 2025 values.
 - Discovery checked RMCD's current statistics index and annual reports, MCMC's quarterly and industry-report indexes, and searches for monthly/directional parcel datasets. No public monthly parcel export or national parcel inbound/outbound split was verified. MCMC's described Parcel Analytics Dashboard is not treated as an accessible dataset. Latest linked coverage: customs October 2026; courier Q2 2026. Full-year 2026 remains incomplete as of the research date.
 
+## Further checks for the missing monthly parcel series
+
+Checked again on 5 December 2026. These checks establish the limits of the retrieved sources; they do not prove that no other dataset exists.
+
+| ID | Source | Inspected scope | Result for this request |
+|---|---|---|---|
+| S137 | [Malaysia national data catalogue](https://data.gov.my/data-catalogue) | Returned catalogue metadata: 367 dataset records; titles/descriptions checked for postal, courier, parcel, kurier and bungkusan | Only the postcode dictionary matched those terms. No matching parcel-volume dataset was returned in this catalogue snapshot. |
+| S138 | [UN Statistics Division: Monthly Postal Trade](https://unstats.un.org/bigdata/task-teams/ttt-dashboards/upu-monthly-postal.cshtml) and [dashboard overview](https://unstats.un.org/bigdata/task-teams/ttt-dashboards/) | Methodology and metric description | Extrapolated monthly postal-trade estimates; overview describes regional tonnage and growth. Does not establish observed Malaysia parcel counts or the requested nationwide directional split. Excluded from numeric tables. |
+| S139 | [UPU Postal Statistics](https://www.upu.int/en/Universal-Postal-Union/Activities/Research-Publications/Postal-Statistics) | Database description and collection frequency | Annual collection; does not supply the required month-by-month national courier series. |
+
+The MCMC postal-sector statistics pages lead back to the quarterly pocket books. The current MCMC and RMCD publication indexes were rechecked: latest linked coverage remained Q2 2026 and October 2026 respectively. No new numeric observations were obtained in this further pass. Do not mark the monthly physical-parcel request complete.
+
+### Data-owner request ready to send — not sent
+
+MCMC's Q2 2026 report [S133], p 11, names the Statistics and Data Intelligence Department and `statistics@mcmc.gov.my` for statistical enquiries. The following draft requests aggregate statistics only. Sending requires separate authorization; preparation and repository publication do not send it.
+
+**Subject:** Request for monthly Malaysia international parcel counts, 2024–2026
+
+> Please provide, or direct us to, official monthly aggregate counts of international courier packages/parcels entering and leaving Malaysia for January–December 2024, January–December 2025 and each available completed month of 2026. We need inbound and outbound separately, with annual/YTD totals, reporting coverage, units/rounding, provisional/revised status and a citable source. Please state treatment of returns, transit/transshipment, postal versus courier services, and duplicate handling across operators. Your quarterly pocket books publish an international total; we cannot derive its directional or monthly split. If the requested breakdown is not collected or cannot be released, please confirm the available granularity. Public aggregate data only; no operator-confidential or customer-level records are requested.
+
+**Separate RMCD reconciliation needed:** ask the owner of the monthly-service statistics [S135] whether e-Declare K1/K2 and the annual-report electronic series have different coverage or revisions, and request a reconciled monthly export. Include the four differences already tabulated above and the repeated January/March 2025 entries. Do not choose a cause without their explanation. Neither request can supply actual full-year 2026 counts before that year has finished.
+
 ## Publication boundary
 
 The incoming volume brief and earlier model reports were research leads, not authorities. Only supported findings were selected for this publication. Raw reports, historical research leads, assumed ROI/market share and unsupported error/delay/cost claims were not imported into Prod. This does not certify every pre-existing statement or runtime data row elsewhere in the repository.
