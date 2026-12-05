@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pause, Phone, Play, RotateCcw, Search, Upload } from "lucide-react";
+import { MonitorPlay, Pause, Play, RotateCcw, Search, Upload } from "lucide-react";
 import type { AgentName, Decision } from "@/lib/schemas";
-import { handlingOf, isStuck, stageOf, useEngine, type Ship, type Source, type Stage } from "./engine";
+import { handlingOf, initialRunFor, isStuck, stageOf, useEngine, type ContactView, type Ship, type Source, type Stage } from "./engine";
 import { AGENTS, fileToDataUrl, fmtHs, fmtMs, fmtUsd, guessKind } from "./run-state";
 import { ShipmentDrawer } from "./shipment-drawer";
 import { WorkLog } from "./worklog";
-import { OUTCOME, Panel, fmtAwb } from "./ui";
+import { OutreachPanel, TestInteractionButton } from "./outreach";
+import { OUTCOME, Panel, StatusBadge, fmtAwb } from "./ui";
 import { FlowBoard, ShipmentProgress } from "./flow-board";
 import { activeAgents, executionLabel } from "./flow-state";
 import { EnhancedHeader } from "./enhanced-header";
@@ -35,6 +36,7 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
   const [view, setView] = useState<"ops" | "log">("ops");
   const [sel, setSel] = useState<string | null>(null);
   const [intakeOpen, setIntakeOpen] = useState(false);
+  const [selCase, setSelCase] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
   return (
     <div className={`flex min-h-screen flex-col ${enhanced ? "enhanced-console" : ""}`}>
       {/* Top bar */}
-      {enhanced ? <EnhancedHeader eng={eng} view={view} onView={setView} onUpload={() => setIntakeOpen(true)} loading={loadingSources} /> :
+      {enhanced ? <EnhancedHeader eng={eng} view={view} onView={setView} onUpload={() => setIntakeOpen(true)} loading={loadingSources} actions={<div className="flex items-center gap-2 rounded-md bg-bar p-1 text-[12px]"><TestInteractionButton contacts={Object.values(eng.contacts)} /><PresentationButton /></div>} /> :
       <header className="console-header sticky top-0 z-30 flex min-h-12 flex-wrap items-center gap-x-5 gap-y-2 bg-bar px-4 py-2 text-white">
         <div className="flex items-center gap-2.5">
           <div className="grid size-7 place-items-center rounded-sm bg-accent font-mono text-[12px] font-bold">PX</div>
@@ -102,28 +104,11 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
             <span className={`size-1.5 rounded-full ${eng.ships.some((s) => s.run.status === "running") ? "blink bg-accent" : "bg-white/40"}`} />
             {!eng.running ? "INTAKE PAUSED" : eng.remaining > 0 || eng.ships.some((s) => s.run.status !== "done" && s.run.status !== "error") ? "ENGINE RUNNING" : "IDLE · NO INBOUND"}
           </span>
-          <button
-            onClick={() => eng.setVoice(!eng.voice)}
-            title="Automatically call the shipper on a confident HOLD (Telegram link if they don't pick up)"
-            className={`flex items-center gap-1.5 rounded-sm px-2 py-1 font-medium ${eng.voice ? "bg-white text-ink" : "bg-bar-2 text-white/60 hover:text-white"}`}
-          >
-            <Phone className="size-3.5" /> Voice outreach {eng.voice ? "on" : "off"}
-          </button>
-          <div className="flex rounded-sm bg-bar-2 p-0.5" title="Replay = recorded real model runs · Live = calls the models now">
-            {[
-              [false, "Replay"],
-              [true, "Live models"],
-            ].map(([k, l]) => (
-              <button
-                key={String(k)}
-                onClick={() => eng.setLive(k as boolean)}
-                aria-pressed={eng.live === k}
-                className={`rounded-sm px-2 py-0.5 font-medium ${eng.live === k ? "bg-white text-ink" : "text-white/60 hover:text-white"}`}
-              >
-                {l as string}
-              </button>
-            ))}
-          </div>
+          <TestInteractionButton contacts={Object.values(eng.contacts)} />
+          <PresentationButton />
+          <span className="flex items-center gap-1.5 rounded-sm bg-bar-2 px-2 py-1 font-mono text-[11px] text-white/80" title="Every shipment is screened by the OpenAI models in real time">
+            <span className="blink size-1.5 rounded-full bg-escalate" /> LIVE MODELS
+          </span>
           <button
             onClick={() => eng.setRunning(!eng.running)}
             disabled={!sources.length}
@@ -160,6 +145,18 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
           <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
             <ShipmentTable ships={eng.ships} now={eng.now} sel={sel} onOpen={setSel} enhanced={enhanced} />
             <div className="space-y-3">
+              <OutreachPanel
+                ships={eng.ships}
+                contacts={Object.values(eng.contacts)}
+                onOpenShip={(awb) => {
+                  setSelCase(null);
+                  setSel(awb);
+                }}
+                onOpenCase={(c) => {
+                  setSel(null);
+                  setSelCase(c.token);
+                }}
+              />
               <AgentActivity ships={eng.ships} onOpen={setSel} enhanced={enhanced} now={eng.now} />
               <Feed events={eng.activity} onOpen={setSel} />
             </div>
@@ -174,12 +171,93 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
         setIntakeOpen(false);
       }} />}
 
+      {selCase && eng.contacts[selCase] && !selected && (
+        <ShipmentDrawer
+          key={selCase}
+          readOnly
+          s={shipFromCase(eng.contacts[selCase])}
+          onClose={() => setSelCase(null)}
+          onAnswer={() => {}}
+          onApprove={() => {}}
+          onContact={() => {}}
+        />
+      )}
       {selected && (
         <ShipmentDrawer key={selected.awb} s={selected} onClose={() => setSel(null)} onAnswer={(t) => eng.clarify(selected, t)} onApprove={() => eng.approve(selected.awb)}
           onContact={(prefer) => selected.run.result && eng.contactShipper(selected.awb, selected.run.result, prefer)}
         />
       )}
     </div>
+  );
+}
+
+/** A read-only shipment view for an outreach case (e.g. a test call) that isn't in the intake session. */
+function shipFromCase(c: ContactView): Ship {
+  const resolved = c.status === "resolved" && c.result;
+  const outcome = c.result?.decision.decision;
+  return {
+    awb: c.awb,
+    declared: c.brief.goods,
+    lane: c.brief.lane,
+    shipper: c.shipper ?? undefined,
+    docs: c.docs.map((d) => ({ kind: d.kind, src: d.path })),
+    receivedAt: c.createdAt,
+    run: resolved
+      ? initialRunFor(c.result)
+      : {
+          ...initialRunFor(null),
+          status: "done",
+          // Not re-screened yet: show the original hold decision.
+          early: {
+            decision: c.originalDecision as Decision,
+            confidence: c.brief.confidence ?? 0.9,
+            decidedBy: (c.brief.decidedBy ?? "guardrail") as NonNullable<import("@/lib/schemas").DecisionResult["decidedBy"]>,
+            reasons: c.brief.reasons,
+            requiredActions: c.brief.actions,
+          },
+        },
+    history: resolved && outcome ? [c.originalDecision as Decision, outcome] : [c.originalDecision as Decision],
+    contact: { token: c.token, status: c.status, channel: c.channel, note: c.note, transcript: c.transcript },
+  };
+}
+
+/* ---------- Presentation demo: one click → test call to the demo shipper's phone ---------- */
+function PresentationButton() {
+  const [phone, setPhone] = useState<{ available: boolean; last4: string | null; name?: string | null; bot?: string | null }>({ available: false, last4: null });
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    const load = () => fetch("/api/voice/demo-phone").then((r) => r.json()).then(setPhone).catch(() => {});
+    load();
+    const id = setInterval(load, 5000); // picks up a number linked via Test customer interaction
+    return () => clearInterval(id);
+  }, []);
+  async function send() {
+    setState("sending");
+    const r = await fetch("/api/voice/test", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sampleId: "S4" }) })
+      .then((x) => x.json())
+      .catch((e) => ({ error: String(e) }));
+    if (r.error) {
+      setErr(/NO_CHAT/.test(r.error) ? `Send "hi" to @${phone.bot ?? "the bot"} once` : r.error.slice(0, 60));
+      setState("error");
+    } else setState("sent");
+    setTimeout(() => setState("idle"), 6000);
+  }
+  return (
+    <button
+      onClick={send}
+      disabled={state === "sending"}
+      title={
+        phone.available
+          ? `Sends the test call (AWB 44 3947 5861, power bank) to ••${phone.last4}: answer to talk to the agent, decline for the hold notice`
+          : `Sends the live test call to your Telegram (@${phone.bot ?? "bot"})`
+      }
+      className={`flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-semibold ${state === "error" ? "bg-escalate text-white" : state === "sent" ? "bg-white text-ink" : "bg-clear text-white hover:brightness-110"} disabled:opacity-60`}
+    >
+      <MonitorPlay className="size-3.5" />
+      {state === "sending" ? "Sending…" : state === "sent" ? "Test call sent" : state === "error" ? err : "Presentation demo"}
+      {phone.available && <span className="font-mono text-[10.5px] font-normal opacity-75">→ {phone.last4 ? `••${phone.last4}` : "Telegram"}</span>}
+    </button>
   );
 }
 
@@ -192,7 +270,6 @@ function Kpis({ ships, now, queued }: { ships: Ship[]; now: number; queued: numb
   const handled = ships.map(handlingOf).filter(Boolean);
   const autoN = handled.filter((h) => h!.kind === "auto").length;
   const manual = ships.filter((s) => handlingOf(s)?.kind === "manual");
-  const officer = manual.filter((s) => s.run.result?.decision.decision === "ESCALATE").length;
   const pct = (n: number) => (handled.length ? `${Math.round((n / handled.length) * 100)}%` : "");
   const decTimes = done.map((s) => s.run.result!.decision.trace.find((t) => t.agent === "Router" && t.kind === "done")?.t ?? 0);
   const avg = decTimes.length ? decTimes.reduce((a, b) => a + b, 0) / decTimes.length : 0;
@@ -200,9 +277,8 @@ function Kpis({ ships, now, queued }: { ships: Ship[]; now: number; queued: numb
   const tiles: [string, string, string?][] = [
     ["Received", String(ships.length), queued ? `${queued} inbound` : undefined],
     ["Screening now", String(inFlight)],
-    ["Screening passed", String(count("CLEAR_FAST")), "text-clear"],
-    ["Awaiting shipper", String(count("HOLD")), "text-hold"],
-    ["Officer review", String(count("ESCALATE")), "text-escalate"],
+    ["Cleared", String(count("CLEAR_FAST")), "text-clear"],
+    ["On hold", String(count("HOLD") + count("ESCALATE")), "text-hold"],
     ["Stuck / errors", String(stuck), stuck ? "text-escalate" : undefined],
     ["Fully automated", handled.length ? `${autoN} · ${pct(autoN)}` : "—", "text-clear"],
     ["Manual validation", handled.length ? `${manual.length} · ${pct(manual.length)}` : "—", manual.length ? "text-hold" : undefined],
@@ -210,17 +286,14 @@ function Kpis({ ships, now, queued }: { ships: Ship[]; now: number; queued: numb
     ["Model cost (est.)", done.length ? fmtUsd(spend) : "—"],
   ];
   return (
-    <div className="enhanced-kpis grid grid-cols-2 sm:grid-cols-5 divide-x divide-line rounded-md border border-line bg-surface lg:grid-cols-10" tabIndex={0} aria-label="Session metrics; scroll horizontally on small screens">
+    <div className="enhanced-kpis grid grid-cols-2 sm:grid-cols-5 divide-x divide-line rounded-md border border-line bg-surface lg:grid-cols-9" tabIndex={0} aria-label="Session metrics; scroll horizontally on small screens">
       {tiles.map(([k, v, extra]) => (
         <div key={k} className="px-3 py-2">
           <div className="text-[10.5px] font-semibold uppercase tracking-[0.05em] text-muted">{k}</div>
           <div className={`tabular font-mono text-[22px] font-semibold leading-tight ${extra?.startsWith("text-") ? extra : "text-ink"}`}>{v}</div>
           {extra && !extra.startsWith("text-") && <div className="text-[10.5px] text-muted">{extra}</div>}
-          {k === "Manual validation" && manual.length > 0 && (
-            <div className="text-[10.5px] text-muted">
-              {officer} officer · {manual.length - officer} operator
-            </div>
-          )}
+          {k === "Fully automated" && autoN > 0 && <div className="text-[10.5px] text-muted">cleared or shipper contacted</div>}
+          {k === "Manual validation" && manual.length > 0 && <div className="text-[10.5px] text-muted">corrections not determinable</div>}
         </div>
       ))}
     </div>
@@ -236,7 +309,7 @@ function ShipmentTable({ ships: all, now, sel, onOpen, enhanced }: { ships: Ship
   const [outcome, setOutcome] = useState("all");
   const ships = all.filter((s) => (filter === "all" || handlingOf(s)?.kind === filter) && (!enhanced || (
     (!query || `${s.awb} ${s.declared} ${s.lane}`.toLowerCase().includes(query.toLowerCase().replace(/(?<=\d)\s+(?=\d)/g, ""))) &&
-    (outcome === "all" || outcome === "working" && s.run.status === "running" || outcome === "error" && isStuck(s, now) || s.run.result?.decision.decision === outcome)
+    (outcome === "all" || outcome === "working" && s.run.status === "running" || outcome === "error" && isStuck(s, now) || (outcome === "HOLD" ? (s.run.result != null && s.run.result.decision.decision !== "CLEAR_FAST") : s.run.result?.decision.decision === outcome))
   )));
   const n = (k: "auto" | "manual") => all.filter((s) => handlingOf(s)?.kind === k).length;
   return (
@@ -258,7 +331,7 @@ function ShipmentTable({ ships: all, now, sel, onOpen, enhanced }: { ships: Ship
         </div>
       }
     >
-      {enhanced && <div className="enhanced-table-tools"><label><Search size={15} aria-hidden /><span>Find a shipment</span><input type="search" aria-label="Find a shipment" placeholder="Search AWB, goods or route…" value={query} onChange={(e) => setQuery(e.target.value)} /></label><select aria-label="Filter by outcome" value={outcome} onChange={(e) => setOutcome(e.target.value)}><option value="all">All outcomes</option><option value="working">Processing</option><option value="CLEAR_FAST">Screening passed</option><option value="HOLD">Awaiting shipper</option><option value="ESCALATE">Officer review</option><option value="error">Stuck / errors</option></select><span>{ships.length} of {all.length}</span></div>}
+      {enhanced && <div className="enhanced-table-tools"><label><Search size={15} aria-hidden /><span>Find a shipment</span><input type="search" aria-label="Find a shipment" placeholder="Search AWB, goods or route…" value={query} onChange={(e) => setQuery(e.target.value)} /></label><select aria-label="Filter by outcome" value={outcome} onChange={(e) => setOutcome(e.target.value)}><option value="all">All outcomes</option><option value="working">Processing</option><option value="CLEAR_FAST">Cleared</option><option value="HOLD">On hold</option><option value="error">Stuck / errors</option></select><span>{ships.length} of {all.length}</span></div>}
       {ships.length === 0 ? (
         <div className="px-4 py-10 text-center text-[13px] text-muted">
           {enhanced && all.length > 0 ? <>No shipments match these filters. <button className="font-semibold text-accent underline" onClick={() => { setFilter("all"); setQuery(""); setOutcome("all"); }}>Clear filters</button></> : filter === "all" ? <>No shipments yet. Press <span className="font-semibold text-ink">Start intake</span> to stream shipper documents into the engine.</> : <>No shipments in this handling group. Select <button onClick={() => setFilter("all")} className="font-semibold text-accent underline">All shipments</button> to see the pipeline.</>}

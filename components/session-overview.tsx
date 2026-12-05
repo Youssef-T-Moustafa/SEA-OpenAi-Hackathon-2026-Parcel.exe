@@ -14,7 +14,6 @@ export function SessionOverview({ ships, now, queued }: { ships: Ship[]; now: nu
   const handled = ships.map(handlingOf).filter((handling) => handling !== null);
   const automated = handled.filter((handling) => handling.kind === "auto").length;
   const manual = ships.filter((ship) => handlingOf(ship)?.kind === "manual");
-  const officer = manual.filter((ship) => ship.run.result?.decision.decision === "ESCALATE").length;
   const percent = (value: number) => handled.length ? `${Math.round(value / handled.length * 100)}%` : "";
 
   // Missing measurements are unknown, not zero. An actual measured zero stays zero.
@@ -27,15 +26,15 @@ export function SessionOverview({ ships, now, queued }: { ships: Ship[]; now: nu
 
   const primary = [
     { label: "Received", value: ships.length, tone: "received", Icon: ArrowDownLeft, detail: `${queued.toLocaleString()} inbound · ${active.toLocaleString()} in process` },
-    { label: "Screening passed", value: count("CLEAR_FAST"), tone: "passed", Icon: Check, detail: "Internal screening complete" },
-    { label: "Awaiting shipper", value: count("HOLD"), tone: "hold", Icon: CirclePause, detail: "Information needed to proceed" },
-    { label: "Officer review", value: count("ESCALATE"), tone: "review", Icon: ArrowUpRight, detail: "A human makes the next call" },
+    { label: "Cleared", value: count("CLEAR_FAST"), tone: "passed", Icon: Check, detail: "Passed all checks" },
+    { label: "On hold · contacted", value: completed.filter((ship) => ship.run.result!.decision.decision !== "CLEAR_FAST" && handlingOf(ship)?.kind === "auto").length, tone: "hold", Icon: CirclePause, detail: "Shipper contacted · awaiting documents" },
+    { label: "On hold · manual", value: completed.filter((ship) => handlingOf(ship)?.kind === "manual").length, tone: "review", Icon: ArrowUpRight, detail: "Corrections not determinable" },
   ];
   const secondary = [
     { label: "Screening now", value: String(active), detail: "In process", tone: active ? "active" : "" },
     { label: "Stuck / errors", value: String(stuck), detail: stuck ? "Needs attention" : "No stalled runs", tone: stuck ? "attention" : "" },
-    { label: "Fully automated", value: handled.length ? String(automated) : "—", detail: handled.length ? `${percent(automated)} of handled shipments` : "No outcomes yet", tone: "" },
-    { label: "Manual validation", value: handled.length ? String(manual.length) : "—", detail: handled.length ? `${percent(manual.length)} · ${officer} officer / ${manual.length - officer} operator` : "No outcomes yet", tone: "" },
+    { label: "Fully automated", value: handled.length ? String(automated) : "—", detail: handled.length ? `${percent(automated)} · cleared or shipper contacted` : "No outcomes yet", tone: "" },
+    { label: "Manual validation", value: handled.length ? String(manual.length) : "—", detail: handled.length ? `${percent(manual.length)} · corrections not determinable` : "No outcomes yet", tone: "" },
     { label: "Avg. time to decision", value: average == null ? "—" : fmtMs(Math.round(average)), detail: completed.length && !hasTimes ? "Timing unavailable" : "Router completion timing", tone: "" },
     { label: "Model cost (est.)", value: spend == null ? "—" : fmtUsd(spend), detail: completed.length && !hasCosts ? "Cost estimate unavailable" : "Latest run per shipment", tone: "" },
   ];

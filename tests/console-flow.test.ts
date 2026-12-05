@@ -22,13 +22,19 @@ describe("event-driven console", () => {
     expect(flowLane(s)).toBe("screen");
   });
 
-  it.each(["CLEAR_FAST", "HOLD", "ESCALATE"] as const)("keeps %s in routing until the result arrives", (decision) => {
+  // Two statuses: cleared, or on hold → shipper contacted (corrections known) / manual validation (not determinable).
+  it.each([
+    ["CLEAR_FAST", "CLEAR_FAST"],
+    ["HOLD", "HOLD"],
+    ["ESCALATE", "MANUAL"],
+  ] as const)("keeps %s in routing until the result arrives, then lane %s", (decision, lane) => {
     const s = ship();
     event(s, { event: "decision", data: { decision, confidence: 0.9, reasons: [], requiredActions: [], decidedBy: "guardrail", t: 40 } });
     expect(flowLane(s)).toBe("route");
     expect(flowDetail(s, false)).toBe("Decision received · finalizing");
-    event(s, { event: "result", data: { ...recorded, decision: { ...recorded.decision, decision } } });
-    expect(flowLane(s)).toBe(decision);
+    const requiredActions = decision === "HOLD" ? ["Provide: Corrected commercial invoice"] : [];
+    event(s, { event: "result", data: { ...recorded, decision: { ...recorded.decision, decision, confidence: 0.95, requiredActions } } });
+    expect(flowLane(s)).toBe(lane);
     expect(activeAgents(s)).toEqual([]);
   });
 

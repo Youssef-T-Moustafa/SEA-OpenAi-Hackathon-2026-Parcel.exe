@@ -41,6 +41,24 @@ export type Ship = {
   contact?: Contact;
 };
 
+/** A shipper-outreach case as streamed by /api/voice/events (dashboard view; includes test interactions). */
+export type ContactView = Contact & {
+  awb: string;
+  brief: { decision: string; reasons: string[]; actions: string[]; questions: { id: string; text: string }[]; goods: string; lane: string; shipperName?: string; confidence?: number; decidedBy?: string };
+  shipper: string | null;
+  docs: { kind: string; path: string }[];
+  originalDecision: string;
+  test: boolean;
+  phoneLast4: string;
+  noticeSentAt: number | null;
+  nextReminderAt: number | null;
+  remindersSent: number;
+  createdAt: number;
+  result: PipelineResult | null;
+};
+
+export const DEMO_PHONE_KEY = "parcel.demoPhone";
+
 export type Contact = {
   token: string;
   status: string;
@@ -55,7 +73,21 @@ export type Contact = {
  * officer:   case file routed to the officer queue (ESCALATE)
  * replied:   shipper replied (simulated in the demo), engine re-screened
  */
-export type Comms = { status: "sent_auto" | "sent_manual" | "review" | "officer" | "replied"; at: number; confidence: number; simulated?: boolean };
+/**
+ * contacted: shipper told exactly which documents to correct (simulated = shown as contacted, no message sent in the demo)
+ * received:  corrected documents re-uploaded, screened and passed
+ * manual:    the agents couldn't determine what the shipper must correct → manual validation
+ */
+export type Comms = { status: "contacted" | "received" | "manual" | "sent_auto" | "sent_manual" | "review" | "officer" | "replied"; at: number; confidence: number; simulated?: boolean };
+
+/** The demo shipment whose shipper is actually contacted on the demo phone (power bank, AWB 44 3947 5861). */
+export const LIVE_OUTREACH_SAMPLE = "S4";
+
+/** The agents know exactly what the shipper must correct (confident hold with specific documents/questions). */
+export function knowsWhatToRequest(r: PipelineResult): boolean {
+  const d = r.decision;
+  return d.decision === "HOLD" && d.confidence >= AUTO_SEND_MIN_CONF && (d.requiredActions.length > 0 || r.classification.questions.length > 0);
+}
 
 /** A HOLD request goes to the shipper without human review at or above this decision confidence. */
 export const AUTO_SEND_MIN_CONF = 0.85;
@@ -87,12 +119,17 @@ export function stageOf(s: Ship): Stage {
  */
 export type Handling = { kind: "auto" | "manual"; label: string };
 export function handlingOf(s: Ship): Handling | null {
-  const d = s.run.result?.decision.decision ?? (s.comms?.status === "replied" ? "HOLD" : undefined);
-  if (!d) return null;
-  if (d === "ESCALATE") return { kind: "manual", label: "Officer review" };
-  if (d === "HOLD" && (s.comms?.status === "review" || s.comms?.status === "sent_manual")) return { kind: "manual", label: "Operator approval" };
-  if (d === "HOLD") return { kind: "auto", label: s.comms?.status === "replied" ? "Shipper loop" : "Request auto-sent" };
-  return { kind: "auto", label: s.history.length > 1 ? "Cleared after reply" : "Cleared, no touch" };
+  const r = s.run.result;
+  if (!r) return s.comms?.status === "received" ? { kind: "auto", label: "Re-screening re-upload" } : null;
+  if (r.decision.decision === "CLEAR_FAST") return { kind: "auto", label: s.history.length > 1 ? "Cleared after re-upload" : "Cleared, no touch" };
+  if (s.comms?.status === "manual" || !knowsWhatToRequest(r)) return { kind: "manual", label: "Needs manual validation" };
+  return { kind: "auto", label: "Shipper contacted · awaiting documents" };
+}
+
+/** Run state for a finished result (or empty). Used to show outreach cases that aren't in the session. */
+export function initialRunFor(result: PipelineResult | null): RunState {
+  const base = initialRun();
+  return result ? { ...base, status: "done", result } : base;
 }
 
 export function isStuck(s: Ship, now: number) {
@@ -105,8 +142,9 @@ export function isStuck(s: Ship, now: number) {
 export function useEngine(sources: Source[]) {
   const [ships, setShips] = useState<Ship[]>([]);
   const [running, setRunning] = useState(false);
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState(true); // always live: every shipment is screened by the models now
   const [voice, setVoice] = useState(false); // auto voice outreach on confident HOLDs
+  const [contacts, setContacts] = useState<Record<string, ContactView>>({});
   const voiceRef = useRef(false);
   voiceRef.current = voice;
   // Voice outreach queue: one call at a time, hero shipments only, capped per session.
@@ -132,41 +170,34 @@ export function useEngine(sources: Source[]) {
   const runRef = useRef<((s: Ship, url: string, body: unknown, keepHistory: boolean) => Promise<void>) | null>(null);
 
   /** Autonomous follow-up after a decision: send the shipper request, route to an officer, or hold for review. */
+  /**
+   * After a decision, with no human:
+   * - CLEARED → done.
+   * - ON HOLD and the agents know exactly what the shipper must correct → contact the shipper (fully automated).
+   *   Only the live-outreach shipment (power bank) actually messages the demo phone; others are marked contacted.
+   * - ON HOLD but the agents can't determine what to request → manual validation.
+   */
   const afterDecision = (awb: string, r: PipelineResult) => {
     const d = r.decision;
     const at = Date.now();
-    if (d.decision === "ESCALATE") {
-      update(awb, (x) => ({ ...x, comms: { status: "officer", at, confidence: d.confidence } }));
-      log(awb, "Dispatch", "Case file routed to officer queue", "dispatch");
+    if (d.decision === "CLEAR_FAST") {
+      if ((r.input?.round ?? 0) > 0) update(awb, (x) => ({ ...x, comms: { status: "received", at, confidence: d.confidence } }));
       return;
     }
-    if (d.decision !== "HOLD") return;
-    if (d.confidence < AUTO_SEND_MIN_CONF) {
-      update(awb, (x) => ({ ...x, comms: { status: "review", at, confidence: d.confidence } }));
-      log(awb, "Dispatch", `Request held for review (confidence ${Math.round(d.confidence * 100)}% < ${AUTO_SEND_MIN_CONF * 100}%)`, "stuck");
+    if (!knowsWhatToRequest(r)) {
+      update(awb, (x) => ({ ...x, comms: { status: "manual", at, confidence: d.confidence } }));
+      log(awb, "Dispatch", "Needs manual validation: the agents couldn't determine what the shipper must correct", "stuck");
       return;
     }
-    update(awb, (x) => ({ ...x, comms: { status: "sent_auto", at, confidence: d.confidence } }));
-    log(awb, "Dispatch", `Request sent to shipper automatically (${d.requiredActions.length || 1} item${d.requiredActions.length === 1 ? "" : "s"})`, "dispatch");
+    if ((r.input?.round ?? 0) > 0) return; // re-screen of re-uploaded documents: no new outreach
     const ship = shipsRef.current.find((x) => x.awb === awb);
-    if (voiceRef.current && ship?.hero && (r.input?.round ?? 0) === 0 && callsStarted.current + callQueue.current.length < MAX_AUTO_CALLS) {
-      callQueue.current.push({ awb, r });
-      log(awb, "Outreach", activeCall.current ? "Queued for a call (line busy)" : "Calling shipper…", "dispatch");
-      pumpCalls();
-      return;
-    }
-    // Demo: shipments with a scripted answer get a simulated shipper reply, then the engine re-screens on its own.
-    const answer = ship?.demoAnswer;
-    if (answer && r.input && (r.input.round ?? 0) === 0) {
-      const session = generation.current;
-      setTimeout(() => {
-        if (session !== generation.current) return;
-        const cur = shipsRef.current.find((x) => x.awb === awb);
-        if (!cur || !runRef.current) return;
-        log(awb, "Shipper", `Reply received (simulated): "${Object.values(answer)[0]}"`, "inbound");
-        update(awb, (x) => ({ ...x, comms: { status: "replied", at: Date.now(), confidence: d.confidence, simulated: true } }));
-        runRef.current(cur, "/api/clarify", { ...r.input, clarifications: answer }, true);
-      }, SIMULATED_REPLY_MS);
+    const real = ship?.sampleId === LIVE_OUTREACH_SAMPLE;
+    update(awb, (x) => ({ ...x, comms: { status: "contacted", at, confidence: d.confidence, simulated: !real } }));
+    if (real) {
+      log(awb, "Outreach", "Contacting shipper on Telegram (call invite with reason and required documents)…", "dispatch");
+      contactShipper(awb, r, "call");
+    } else {
+      log(awb, "Outreach", "Shipper contacted automatically · awaiting corrected documents", "dispatch");
     }
   };
 
@@ -195,9 +226,9 @@ export function useEngine(sources: Source[]) {
           if (e.event === "agent_step" && e.data.kind !== "done")
             setActivity((a) => [{ at: Date.now(), awb: s.awb, agent: e.data.agent, text: e.data.text, kind: e.data.kind }, ...a].slice(0, 60));
           if (e.event === "decision")
-            setActivity((a) => [{ at: Date.now(), awb: s.awb, agent: "Router", text: `Decision: ${e.data.decision.replace("_", " ")}`, kind: "decision" }, ...a].slice(0, 80));
+            setActivity((a) => [{ at: Date.now(), awb: s.awb, agent: "Router", text: `Decision: ${e.data.decision === "CLEAR_FAST" ? "CLEARED" : "ON HOLD"}`, kind: "decision" }, ...a].slice(0, 80));
           if (e.event === "result") afterDecision(s.awb, e.data);
-          if (e.event === "result") log(s.awb, "Engine", `Screening complete · ${e.data.decision.decision.replace("_", " ")}`, "complete");
+          if (e.event === "result") log(s.awb, "Engine", `Screening complete · ${e.data.decision.decision === "CLEAR_FAST" ? "CLEARED" : "ON HOLD"}`, "complete");
           if (e.event === "error") log(s.awb, "Engine", e.data.message, "error");
         }, controller.signal);
       } catch (err) {
@@ -292,6 +323,7 @@ export function useEngine(sources: Source[]) {
   /** Start voice/Telegram outreach for a shipment (server places the call or sends the message). */
   function contactShipper(awb: string, r: PipelineResult, prefer: "call" | "message") {
     log(awb, "Outreach", prefer === "call" ? "Calling shipper (voice agent)…" : "Messaging shipper on Telegram…", "dispatch");
+    // No phone in the request: the server uses the demo shipper's number (linked / DEMO_SHIPPER_PHONE).
     fetch("/api/voice/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ awb, result: r, prefer }) })
       .then((x) => x.json())
       .then((v) => {
@@ -305,14 +337,16 @@ export function useEngine(sources: Source[]) {
     const es = new EventSource("/api/voice/events");
     const seen = new Map<string, { status: string; lines: number }>();
     es.addEventListener("contact", (m) => {
-      const c = JSON.parse((m as MessageEvent).data) as Contact & { awb: string; result: PipelineResult | null };
+      const c = JSON.parse((m as MessageEvent).data) as ContactView;
+      setContacts((all) => ({ ...all, [c.token]: c }));
       const prev = seen.get(c.token);
-      if (activeCall.current === c.awb && ["resolved", "failed", "messaged"].includes(c.status)) {
+      if (activeCall.current === c.awb && ["resolved", "failed", "messaged", "awaiting_documents"].includes(c.status)) {
         activeCall.current = null;
         setTimeout(pumpCalls, 3000); // short pause between calls
       }
       seen.set(c.token, { status: c.status, lines: c.transcript.length });
       if (prev && prev.status !== c.status) log(c.awb, "Outreach", `Status: ${c.status.replace(/_/g, " ")}`, c.status === "resolved" ? "decision" : "dispatch");
+      if (c.test) return; // test interactions only feed the outreach panel
       for (const line of c.transcript.slice(prev?.lines ?? 0).filter((l) => l.role !== "system")) log(c.awb, line.role === "agent" ? "Voice agent" : "Shipper", line.text, "inbound");
       update(c.awb, (x) => {
         const next: Ship = { ...x, contact: { token: c.token, status: c.status, channel: c.channel, note: c.note, transcript: c.transcript } };
@@ -321,7 +355,7 @@ export function useEngine(sources: Source[]) {
           if (!already) {
             next.run = { ...x.run, status: "done", result: c.result };
             next.history = [...x.history, c.result.decision.decision];
-            next.comms = { status: "replied", at: Date.now(), confidence: c.result.decision.confidence, simulated: false };
+            next.comms = { status: c.result.decision.decision === "CLEAR_FAST" ? "received" : "contacted", at: Date.now(), confidence: c.result.decision.confidence, simulated: false };
             next.finishedAt = Date.now();
           }
         }
@@ -337,5 +371,5 @@ export function useEngine(sources: Source[]) {
     log(awb, "Dispatch", "Request approved by operator and sent to shipper", "dispatch");
   };
 
-  return { contactShipper, voice, setVoice, approve, ships, running, setRunning, live, setLive, activity, now, reset, addUpload, clarify, remaining: sources.length - cursor.current };
+  return { contacts, contactShipper, voice, setVoice, approve, ships, running, setRunning, live, setLive, activity, now, reset, addUpload, clarify, remaining: sources.length - cursor.current };
 }
