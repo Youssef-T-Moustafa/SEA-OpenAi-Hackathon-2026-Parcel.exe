@@ -10,7 +10,8 @@ import { shortErr } from "./intake";
 export type IncomingDoc = { name: string; kind?: DocKind; dataUrl: string };
 
 const INSTRUCTIONS = `You are the Documents agent of a customs pre-clearance system sitting between shippers and customs.
-You receive a shipper's document bundle (commercial invoice, packing list, shipping label / air waybill, product photos).
+You receive a shipper's document bundle (commercial invoice, packing list, shipping label / air waybill, and supporting documents such as a dangerous goods declaration or an import permit / certificate / notification).
+Classify each document's kind: commercial_invoice, packing_list, shipping_label, dangerous_goods_declaration (shipper's declaration for dangerous goods, e.g. lithium batteries UN3480/UN3481), permit_or_certificate (import permit, product notification or registration certificate), or other.
 Extract exactly what the documents say. Do NOT correct or improve the shipper's wording: vague text like "Gift" stays "Gift".
 - awbNumber: the air waybill / tracking number from the label or invoice, digits only.
 - Countries as ISO-3166 alpha-2 codes. Money as numbers without symbols. HS codes exactly as written (or null).

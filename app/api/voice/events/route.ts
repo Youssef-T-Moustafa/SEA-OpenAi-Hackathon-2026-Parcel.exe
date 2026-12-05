@@ -1,10 +1,12 @@
 // GET /api/voice/events → SSE stream of contact-case updates for the operations console.
 import { allCases, publicView, subscribe } from "@/lib/voice/store";
+import { ensurePolling } from "@/lib/notify/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export function GET(req: Request) {
+  ensurePolling(); // the dashboard is open → make sure the bot answers /start and phone-number opt-ins
   const enc = new TextEncoder();
   let unsub = () => {};
   const stream = new ReadableStream<Uint8Array>({

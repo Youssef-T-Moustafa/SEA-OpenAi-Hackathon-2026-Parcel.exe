@@ -30,6 +30,8 @@ export type RestrictionRule = {
   match: { codes6?: string[]; headings?: string[]; chapters?: string[]; keywords?: string[] };
   /** Rule only fires when keywords match AND declared value is below the band's low end (or HS heading matches + keywords). */
   requiresLowValue?: boolean;
+  /** Document kinds that, when present in the shipper's bundle, satisfy this rule's required documents. */
+  satisfiedBy?: string[];
 };
 
 export type PriceBand = { hs: string; unit: string; lowUSD: number; typicalUSD: number; highUSD: number; note?: string };
@@ -42,6 +44,8 @@ export type Sample = {
   demoClarifications?: Record<string, string>;
   /** Synthetic shipper paperwork under public/ (served at the same path). */
   documents?: { kind: string; path: string }[];
+  /** Demo: corrected bundle the shipper re-submits after being contacted. */
+  correctedDocuments?: { kind: string; path: string }[];
   expected: { code6: string; decision: string; decisionAfterClarification?: string; flags: string[] };
 };
 
@@ -90,7 +94,7 @@ export function tariffByCode(code6: string): TariffRow | undefined {
 export function checkRestrictions(
   code6: string,
   text: string,
-  opts: { unitValueUSD: number | null; bandLowUSD: number | null },
+  opts: { unitValueUSD: number | null; bandLowUSD: number | null; providedDocs?: string[] },
 ): { flags: Flag[]; matched: RestrictionRule[] } {
   const t = text.toLowerCase();
   const heading = code6.slice(0, 4);
@@ -112,14 +116,13 @@ export function checkRestrictions(
     }
     if (hit) matched.push(r);
   }
-  const flags: Flag[] = matched.map((r) => ({
-    code: r.flagCode,
-    severity: r.severity,
-    message: `${r.category}: ${r.note}`,
-    requiredDocs: r.requiredDocs,
-    senderFixable: r.senderFixable,
-    hardStop: r.hardStop,
-  }));
+  const provided = new Set(opts.providedDocs ?? []);
+  const flags: Flag[] = matched.map((r) => {
+    const satisfied = r.satisfiedBy?.some((k) => provided.has(k));
+    return satisfied
+      ? { code: r.flagCode, severity: "low", message: `${r.category}: required document provided (${r.satisfiedBy!.filter((k) => provided.has(k)).join(", ").replace(/_/g, " ")})`, senderFixable: true, hardStop: false }
+      : { code: r.flagCode, severity: r.severity, message: `${r.category}: ${r.note}`, requiredDocs: r.requiredDocs, senderFixable: r.senderFixable, hardStop: r.hardStop };
+  });
   return { flags, matched };
 }
 

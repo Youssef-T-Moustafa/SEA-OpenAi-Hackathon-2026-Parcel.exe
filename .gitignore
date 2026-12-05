@@ -7,3 +7,6 @@ next-env.d.ts
 .env*.local
 .vercel
 .DS_Store
+
+# local runtime data (phone-number opt-ins)
+.data/

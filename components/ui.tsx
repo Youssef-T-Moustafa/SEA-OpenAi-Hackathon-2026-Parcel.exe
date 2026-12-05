@@ -6,8 +6,9 @@ import type { Decision } from "@/lib/schemas";
 /** Operational wording: what happens to the parcel. */
 export const OUTCOME: Record<Decision, { label: string; short: string; text: string; bg: string; dot: string; border: string }> = {
   CLEAR_FAST: { label: "Cleared", short: "CLEARED", text: "text-clear", bg: "bg-clear-soft", dot: "bg-clear", border: "border-clear" },
-  HOLD: { label: "Awaiting shipper", short: "ON HOLD", text: "text-hold", bg: "bg-hold-soft", dot: "bg-hold", border: "border-hold" },
-  ESCALATE: { label: "Officer review", short: "ESCALATED", text: "text-escalate", bg: "bg-escalate-soft", dot: "bg-escalate", border: "border-escalate" },
+  HOLD: { label: "On hold", short: "ON HOLD", text: "text-hold", bg: "bg-hold-soft", dot: "bg-hold", border: "border-hold" },
+  // Two statuses only (on hold / cleared): the router's ESCALATE is shown as on hold · manual validation.
+  ESCALATE: { label: "On hold", short: "ON HOLD", text: "text-hold", bg: "bg-hold-soft", dot: "bg-hold", border: "border-hold" },
 };
 
 export const DECIDED_BY: Record<string, string> = {

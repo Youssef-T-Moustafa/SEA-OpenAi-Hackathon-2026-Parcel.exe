@@ -37,7 +37,7 @@ export async function runCompliance(
   // 2) Deterministic rules – need the HS code.
   const code6 = await code;
   const band = code6 ? priceBand(code6) : undefined;
-  const { flags, matched } = checkRestrictions(code6, text, { unitValueUSD: unitUSD, bandLowUSD: band?.lowUSD ?? null });
+  const { flags, matched } = checkRestrictions(code6, text, { unitValueUSD: unitUSD, bandLowUSD: band?.lowUSD ?? null, providedDocs: input.providedDocs });
   ctx.step("Compliance", `check_restrictions(${code6 || "unclassified"}, ${input.destCountry}) → ${matched.length} rule(s)`, {
     kind: "tool",
     detail: { tool: "check_restrictions", args: { hs: code6, dest: input.destCountry }, matched: matched.map((r) => r.id) },

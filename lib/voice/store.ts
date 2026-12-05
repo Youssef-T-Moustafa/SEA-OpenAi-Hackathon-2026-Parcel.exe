@@ -2,6 +2,7 @@
 // Lives in the Node process (fine for the demo running locally behind a tunnel); listeners feed /api/voice/events.
 import { randomBytes } from "node:crypto";
 import type { PipelineResult, ShipmentInput } from "../schemas";
+import { SAMPLES } from "../data";
 
 export type ContactStatus =
   | "created"
@@ -12,6 +13,7 @@ export type ContactStatus =
   | "messaged" // Telegram fallback sent
   | "link_opened" // shipper opened the talk link
   | "talking" // agent talking to shipper in the browser
+  | "awaiting_documents" // shipper informed; waiting for corrected official documents
   | "rescreening"
   | "resolved" // answer received and re-screened
   | "failed";
@@ -21,6 +23,15 @@ export type TranscriptLine = { role: "agent" | "shipper" | "system"; text: strin
 export type ContactCase = {
   token: string;
   awb: string;
+  /** Shipper's phone number (outreach is addressed by phone). */
+  phone: string;
+  /** true for dashboard test interactions (not a shipment in the session). */
+  test?: boolean;
+  noticeSentAt?: number;
+  /** The Telegram call-invite message, edited in place into the notice (one message, not two). */
+  invite?: { chatId: string; messageId: number };
+  nextReminderAt?: number;
+  remindersSent?: number;
   input: ShipmentInput;
   brief: {
     decision: string;
@@ -32,6 +43,8 @@ export type ContactCase = {
     lane: string;
     /** The Explainer's drafted message to the shipper. */
     customerMessage: string;
+    confidence: number;
+    decidedBy?: string;
   };
   status: ContactStatus;
   channel?: "phone" | "telegram" | "link";
@@ -50,12 +63,18 @@ type Listener = (c: ContactCase) => void;
 const g = globalThis as unknown as { __parcelVoice?: { cases: Map<string, ContactCase>; listeners: Set<Listener> } };
 const S = (g.__parcelVoice ??= { cases: new Map(), listeners: new Set() });
 
-export function createCase(awb: string, r: Pick<PipelineResult, "input" | "decision" | "classification" | "documents">): ContactCase {
+export function createCase(
+  awb: string,
+  r: Pick<PipelineResult, "input" | "decision" | "classification" | "documents">,
+  opts: { phone: string; test?: boolean },
+): ContactCase {
   if (!r.input) throw new Error("result.input is required");
   const token = randomBytes(9).toString("base64url");
   const c: ContactCase = {
     token,
     awb,
+    phone: opts.phone,
+    test: opts.test,
     input: r.input,
     brief: {
       decision: r.decision.decision,
@@ -66,6 +85,8 @@ export function createCase(awb: string, r: Pick<PipelineResult, "input" | "decis
       shipperName: r.documents?.shipper.name ?? undefined,
       lane: `${r.input.originCountry} → ${r.input.destCountry}`,
       customerMessage: r.decision.customerMessage,
+      confidence: r.decision.confidence,
+      decidedBy: r.decision.decidedBy,
     },
     status: "created",
     transcript: [],
@@ -118,7 +139,17 @@ export function publicView(c: ContactCase) {
     awb: c.awb,
     status: c.status,
     channel: c.channel,
+    test: Boolean(c.test),
+    phoneLast4: c.phone.replace(/\D/g, "").slice(-4),
+    noticeSentAt: c.noticeSentAt ?? null,
+    nextReminderAt: c.nextReminderAt ?? null,
+    remindersSent: c.remindersSent ?? 0,
+    createdAt: c.createdAt,
     brief: c.brief,
+    shipper: c.brief.shipperName ?? null,
+    /** Original shipper documents (served from public/) and the decision before outreach. */
+    docs: SAMPLES.find((s) => s.id === c.input.sampleId)?.documents ?? [],
+    originalDecision: c.brief.decision,
     transcript: c.transcript,
     answered: c.answered,
     note: c.note,

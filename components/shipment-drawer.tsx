@@ -10,6 +10,7 @@ import { DECIDED_BY, Flag, OUTCOME, Section, StatusBadge, fmtAwb } from "./ui";
 import { activeAgents, executionLabel, flowDetail } from "./flow-state";
 
 export function ShipmentDrawer({
+  readOnly,
   s,
   onClose,
   onAnswer,
@@ -21,6 +22,8 @@ export function ShipmentDrawer({
   onAnswer: (text: string) => void;
   onApprove: () => void;
   onContact: (prefer: "call" | "message") => void;
+  /** Outreach case opened from the Shipper outreach panel: view only. */
+  readOnly?: boolean;
 }) {
   const r = s.run.result;
   const early = s.run.early;
@@ -131,12 +134,13 @@ export function ShipmentDrawer({
         )}
 
         {/* Action */}
-        {s.comms && <Dispatch s={s} onApprove={onApprove} />}
-        {(s.contact || (r && r.decision.decision === "HOLD")) && <Outreach s={s} onContact={onContact} />}
-        {r && r.decision.decision === "HOLD" && <HoldAction s={s} onAnswer={onAnswer} />}
-        {r && r.decision.decision === "ESCALATE" && (
+        {s.comms && !readOnly && <Dispatch s={s} onApprove={onApprove} />}
+        {(s.contact || (r && r.decision.decision === "HOLD")) && <Outreach s={s} onContact={readOnly ? () => {} : onContact} />}
+        {r && r.decision.decision === "HOLD" && !readOnly && <HoldAction s={s} onAnswer={onAnswer} />}
+        {r && s.comms?.status === "manual" && (
           <div className="border-b border-line px-4 py-3">
-            <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Question for the officer</div>
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Needs manual validation</div>
+            <div className="mt-1 text-[13px] text-ink-2">The agents couldn&apos;t determine which documents the shipper must correct. An operator reviews:</div>
             <div className="mt-1 text-[13px]">{r.decision.reasons[0]}</div>
           </div>
         )}
@@ -151,14 +155,14 @@ export function ShipmentDrawer({
                 <ModelTable byModel={r.metrics.llm.byModel} />
               </div>
             </Section>
-            <Section title="Messages" summary={r.decision.decision === "ESCALATE" ? "officer case file" : "to shipper"}>
+            <Section title="Messages" summary="to shipper · case file">
               <div className="space-y-3 text-[12.5px] leading-relaxed">
                 <div>
                   <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">To shipper</div>
                   <pre className="whitespace-pre-wrap font-sans">{r.decision.customerMessage}</pre>
                 </div>
                 <div>
-                  <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Officer case file</div>
+                  <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Case file</div>
                   <pre className="whitespace-pre-wrap font-sans text-ink-2">{r.decision.officerSummary}</pre>
                 </div>
               </div>
@@ -175,15 +179,16 @@ export function ShipmentDrawer({
 
 const CONTACT_LABEL: Record<string, string> = {
   created: "Preparing outreach",
-  calling: "Calling shipper…",
+  calling: "Calling shipper (call invite sent)…",
   in_call: "On the phone with the shipper",
   call_unanswered: "Call not answered",
   call_ended: "Call ended without the information",
-  messaged: "Telegram message + voice note sent with talk link",
+  messaged: "Hold notice sent · awaiting corrected documents (reminder every 4 h)",
   link_opened: "Shipper opened the talk link",
   talking: "Shipper talking to the agent (link)",
-  rescreening: "Answer received, re-screening…",
-  resolved: "Resolved by voice",
+  awaiting_documents: "Shipper informed: awaiting corrected documents",
+  rescreening: "Corrected documents received: re-screening…",
+  resolved: "Re-screened from corrected documents",
   failed: "Outreach failed",
 };
 
@@ -240,8 +245,14 @@ function Dispatch({ s, onApprove }: { s: Ship; onApprove: () => void }) {
         ? { cls: "text-clear", text: `✓ Request approved by operator and sent · ${t}` }
         : c.status === "replied"
           ? { cls: "text-accent", text: `↺ Shipper replied${c.simulated ? " (simulated)" : ""} · re-screened automatically · ${t}` }
+          : c.status === "contacted"
+            ? { cls: "text-clear", text: `✓ Shipper contacted automatically${c.simulated ? "" : " on Telegram"} · awaiting corrected documents · ${t}` }
+          : c.status === "received"
+            ? { cls: "text-clear", text: `✓ Corrected documents received · screened · passed · ${t}` }
+          : c.status === "manual"
+            ? { cls: "text-ink-2", text: `Needs manual validation: corrections to request could not be determined · ${t}` }
           : c.status === "officer"
-            ? { cls: "text-escalate", text: `→ Case file routed to officer queue · ${t}` }
+            ? { cls: "text-ink-2", text: `Needs manual validation · ${t}` }
             : { cls: "text-hold", text: `Held for review · confidence ${pct} is below the ${AUTO_SEND_MIN_CONF * 100}% auto-send threshold` };
   return (
     <div className="flex items-center gap-3 border-b border-line bg-sunken px-4 py-2.5">

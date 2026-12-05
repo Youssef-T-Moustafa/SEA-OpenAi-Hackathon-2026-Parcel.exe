@@ -22,7 +22,8 @@ export async function runIngest(
     (r) => r.via,
   );
   // The AWB the shipment was registered under wins if the model couldn't read one off the documents.
-  const input = ShipmentInputSchema.parse({ ...doc.input, awb: doc.input.awb ?? opts.fallback?.input.awb, sampleId: opts.fallback?.sampleId });
+  const providedDocs = [...new Set([...doc.extraction.documents.map((d) => d.kind), ...docs.map((d) => d.kind).filter(Boolean)])] as string[];
+  const input = ShipmentInputSchema.parse({ ...doc.input, awb: doc.input.awb ?? opts.fallback?.input.awb, sampleId: opts.fallback?.sampleId, providedDocs });
   return runPipeline(input, { offline, tracer, extraFlags: doc.flags, documents: doc.extraction });
 }
 
@@ -39,4 +40,17 @@ export async function loadSampleDocs(sampleId: string): Promise<{ docs: Incoming
     docs.push({ name: path.basename(d.path), kind: d.kind as DocKind, dataUrl: `data:${MIME[path.extname(file)] ?? "image/png"};base64,${buf.toString("base64")}` });
   }
   return { docs, input: { ...s.input, awb: s.awb } };
+}
+
+/** Demo: the corrected bundle a shipper re-submits (public/samples/<id>/corrected/). */
+export async function loadCorrectedDocs(sampleId: string): Promise<IncomingDoc[] | null> {
+  const s = SAMPLES.find((x) => x.id === sampleId);
+  if (!s?.correctedDocuments?.length) return null;
+  return Promise.all(
+    s.correctedDocuments.map(async (d) => {
+      const file = path.join(process.cwd(), "public", d.path);
+      const buf = await fs.readFile(file);
+      return { name: path.basename(d.path), kind: d.kind as DocKind, dataUrl: `data:${MIME[path.extname(file)] ?? "image/png"};base64,${buf.toString("base64")}` };
+    }),
+  );
 }

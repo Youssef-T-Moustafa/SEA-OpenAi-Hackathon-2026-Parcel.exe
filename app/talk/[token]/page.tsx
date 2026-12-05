@@ -1,21 +1,41 @@
 "use client";
-// Shipper-facing talk link (opened from the Telegram message): browser microphone ↔ OpenAI realtime voice agent
-// over WebRTC. The agent's tool call is relayed to /api/voice/answer, which re-screens the shipment.
+// Shipper-facing link (opened from Telegram): browser microphone ↔ OpenAI realtime voice agent over WebRTC.
+// The agent only records what the shipper says (/api/voice/record); the shipment is re-screened ONLY from the
+// corrected official documents uploaded here (/api/voice/documents). ?answer=1 = opened from the call invite.
+// UI: Yasith (voice orb, transcript bubbles, mute/timer). Logic: record tool, call mode, document upload.
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { CheckCircle2, Loader2, Mic, MicOff, Package, PhoneOff, ShieldCheck, AlertCircle } from "lucide-react";
+import { CheckCircle2, FileUp, Loader2, Mic, MicOff, Package, Phone, PhoneOff, ShieldCheck, AlertCircle } from "lucide-react";
 
 type CaseView = {
   awb: string;
   status: string;
   brief: { reasons: string[]; actions: string[]; questions: { text: string }[]; goods: string; lane: string };
   result: { decision: string; hs: string } | null;
+  hasDemoDocs?: boolean;
   error?: string;
 };
 
 type Line = { role: "agent" | "shipper"; text: string };
+type Rescreen = { decision: string; hs: string; reasons: string[]; requiredActions: string[] };
 
 const fmtAwb = (a: string) => (a?.length === 10 ? `${a.slice(0, 2)} ${a.slice(2, 6)} ${a.slice(6)}` : a);
+
+const KIND_GUESS = (n: string) =>
+  /invoice/i.test(n) ? "commercial_invoice" : /pack/i.test(n) ? "packing_list" : /label|awb|waybill/i.test(n) ? "shipping_label" : /danger|dg|un3480|msds/i.test(n) ? "dangerous_goods_declaration" : /permit|cert|notif/i.test(n) ? "permit_or_certificate" : undefined;
+
+async function toDataUrl(f: File, max = 1600): Promise<string> {
+  const bmp = await createImageBitmap(f);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(bmp.width * k);
+  cv.height = Math.round(bmp.height * k);
+  const ctx = cv.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.85);
+}
 
 export default function TalkPage() {
   const { token } = useParams<{ token: string }>();
@@ -32,6 +52,33 @@ export default function TalkPage() {
   const [muted, setMuted] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [isCall, setIsCall] = useState(false);
+  const [upload, setUpload] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [uploadErr, setUploadErr] = useState("");
+  const [rescreen, setRescreen] = useState<Rescreen | null>(null);
+  const dcRef = useRef<RTCDataChannel | null>(null);
+  const hangupAfterSpeech = useRef(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  /** Tell the live agent something (e.g. the document result) and have it respond. */
+  function tellAgent(text: string) {
+    const dc = dcRef.current;
+    if (!dc || dc.readyState !== "open") return false;
+    dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text }] } }));
+    dc.send(JSON.stringify({ type: "response.create" }));
+    return true;
+  }
+
+  const [uploadFirst, setUploadFirst] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    setIsCall(q.get("answer") === "1");
+    if (q.get("upload") === "1") {
+      setUploadFirst(true);
+      fetch("/api/voice/opened", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, mode: "upload" }) }).catch(() => {});
+    }
+  }, [token]);
 
   useEffect(() => {
     if (state !== "live") return;
@@ -70,6 +117,7 @@ export default function TalkPage() {
       micStream.current = mic;
       mic.getTracks().forEach((t) => peer.addTrack(t, mic));
       const dc = peer.createDataChannel("oai-events");
+      dcRef.current = dc;
       dc.onopen = () => {
         setState("live");
         setStartedAt(Date.now());
@@ -81,22 +129,25 @@ export default function TalkPage() {
         if (ev.type === "input_audio_buffer.speech_started") setSpeaker("shipper");
         if (ev.type === "input_audio_buffer.speech_stopped") setSpeaker((s) => (s === "shipper" ? null : s));
         if (ev.type === "output_audio_buffer.started") setSpeaker("agent");
-        if (ev.type === "output_audio_buffer.stopped" || ev.type === "output_audio_buffer.cleared") setSpeaker((s) => (s === "agent" ? null : s));
+        if (ev.type === "output_audio_buffer.stopped" || ev.type === "output_audio_buffer.cleared") {
+          setSpeaker((s) => (s === "agent" ? null : s));
+          // Correct documents were confirmed and the agent said goodbye: hang up.
+          if (hangupAfterSpeech.current) {
+            hangupAfterSpeech.current = false;
+            setTimeout(end, 600);
+          }
+        }
         if (ev.type === "conversation.item.input_audio_transcription.completed") log("shipper", ev.transcript ?? "");
         if (ev.type === "response.output_audio_transcript.done") log("agent", ev.transcript ?? "");
-        if (ev.type === "response.function_call_arguments.done" && ev.name === "submit_shipper_answer") {
-          let args: { answer?: string; identity_confirmed?: boolean } = {};
+        // The agent records what the shipper said. It does NOT re-screen: only corrected documents can.
+        if (ev.type === "response.function_call_arguments.done" && ev.name === "record_shipper_response") {
+          let args: { summary?: string; will_resubmit_documents?: boolean; identity_confirmed?: boolean } = {};
           try {
             args = JSON.parse(ev.arguments ?? "{}");
           } catch {}
-          setOutcome("Re-screening your shipment…");
-          const r = await fetch("/api/voice/answer", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ token, answer: args.answer ?? "", identity_confirmed: Boolean(args.identity_confirmed) }),
-          }).then((x) => x.json());
-          setOutcome(r.output ?? "Submitted.");
-          dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "function_call_output", call_id: ev.call_id, output: r.output ?? "Submitted." } }));
+          const r = await fetch("/api/voice/record", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, ...args }) }).then((x) => x.json());
+          setOutcome("Noted. Please upload the corrected documents below. We screen them before submission to customs.");
+          dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "function_call_output", call_id: ev.call_id, output: r.output ?? "Recorded." } }));
           dc.send(JSON.stringify({ type: "response.create" }));
         }
       };
@@ -120,6 +171,8 @@ export default function TalkPage() {
     pc.current?.close();
     setSpeaker(null);
     setState("ended");
+    // Call over: the hold notice with this link follows by message (as the agent said).
+    fetch("/api/voice/transcript", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, ended: true }) }).catch(() => {});
   }
 
   function toggleMute() {
@@ -128,14 +181,98 @@ export default function TalkPage() {
     setMuted(next);
   }
 
+  async function submitDocs(body: Record<string, unknown>) {
+    setUpload("sending");
+    try {
+      const r = await fetch("/api/voice/documents", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, ...body }) }).then((x) => x.json());
+      if (r.error) throw new Error(r.error);
+      setRescreen(r);
+      const ok = r.decision === "CLEAR_FAST";
+      // Correct documents → done. Incorrect → show what's still missing and allow another submission.
+      setUpload(ok ? "done" : "idle");
+      if (stateRef.current === "live") {
+        if (ok) {
+          hangupAfterSpeech.current = true;
+          tellAgent(
+            `The corrected documents were received and screened: CLEARED${r.hs ? `, HS ${r.hs}` : ""}. Tell the shipper in one short sentence that the shipment is cleared and ready for submission to customs, thank them, and say goodbye.`,
+          );
+          setTimeout(() => stateRef.current === "live" && end(), 15000); // fallback hang-up
+        } else {
+          const still = (r.requiredActions ?? []).join("; ") || "the documents are still incomplete";
+          tellAgent(`The uploaded documents were screened but are NOT acceptable yet. Still needed: ${still}. Tell the shipper briefly what is still missing and ask them to upload the correct documents again on this page.`);
+        }
+      }
+    } catch (e) {
+      setUploadErr(e instanceof Error ? e.message : String(e));
+      setUpload("error");
+    }
+  }
+
+  async function onFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const documents = await Promise.all([...files].slice(0, 6).map(async (f) => ({ name: f.name, kind: KIND_GUESS(f.name), dataUrl: await toDataUrl(f) })));
+    submitDocs({ documents });
+  }
+
   const asks = c ? [...c.brief.actions, ...c.brief.questions.map((q) => q.text)] : [];
   const elapsed = startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0;
   const clock = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`;
-  const resolved = Boolean(outcome && !outcome.startsWith("Re-screening"));
+  const cleared = rescreen?.decision === "CLEAR_FAST";
   const statusText =
     state === "connecting" ? "Connecting to the agent…" :
     state === "live" ? (muted ? "You are muted" : speaker === "agent" ? "Agent is speaking" : speaker === "shipper" ? "Listening to you…" : "Speak naturally, the agent is listening") :
-    state === "ended" ? "Conversation ended" : "Tap to start a voice conversation";
+    state === "ended" ? "Conversation ended" : isCall ? "Incoming call · tap to answer" : "Tap to start a voice conversation";
+
+  const uploadCard = c && !c.error ? (
+    <>
+      {/* Corrected documents → re-screen (official documents only) */}
+            <section className="rounded-2xl bg-surface p-4 shadow-xl shadow-black/10">
+              <div className="flex items-center gap-2">
+                <FileUp className="size-4 text-accent" />
+                <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Upload corrected documents</div>
+              </div>
+              <p className="mt-1.5 text-[12.5px] leading-snug text-ink-2">
+                Official documents only. We screen them first for any remaining issues <b>before submission to customs</b>, so your shipment isn&apos;t held again.
+              </p>
+              {upload === "done" && rescreen ? (
+                <div className={`slide-up mt-3 rounded-xl p-3 text-[13.5px] ${cleared ? "bg-clear-soft text-clear" : rescreen.decision === "HOLD" ? "bg-hold-soft text-hold" : "bg-escalate-soft text-escalate"}`}>
+                  <div className="flex items-center gap-2 font-semibold">
+                    {cleared ? <CheckCircle2 className="size-4" /> : <AlertCircle className="size-4" />}
+                    {cleared ? "Cleared: ready for submission to customs" : rescreen.decision === "HOLD" ? "Still on hold" : "Referred to a customs officer"}
+                  </div>
+                  {rescreen.decision === "HOLD" && rescreen.requiredActions.length > 0 && <div className="mt-1 text-ink">Still needed: {rescreen.requiredActions.join("; ")}</div>}
+                  {rescreen.hs && <div className="mt-1 font-mono text-[11.5px] text-ink-2">HS {rescreen.hs.slice(0, 4)}.{rescreen.hs.slice(4)}</div>}
+                </div>
+              ) : upload === "sending" ? (
+                <div className="mt-3 flex items-center gap-2 text-[13px] text-accent">
+                  <Loader2 className="size-4 animate-spin" /> Reading your documents and screening them…
+                </div>
+              ) : (
+                <div className="mt-3 flex flex-col gap-2">
+                  {rescreen && rescreen.decision !== "CLEAR_FAST" && (
+                    <div className="slide-up rounded-xl bg-hold-soft p-3 text-[13px] text-hold">
+                      <div className="flex items-center gap-2 font-semibold">
+                        <AlertCircle className="size-4" /> Documents not accepted yet. Please submit again.
+                      </div>
+                      {rescreen.requiredActions.length > 0 && <div className="mt-1 text-ink">Still needed: {rescreen.requiredActions.join("; ")}</div>}
+                    </div>
+                  )}
+                  <label className="cursor-pointer rounded-xl border border-dashed border-line-strong py-3 text-center text-[14px] font-semibold text-ink hover:bg-sunken">
+                    {rescreen && rescreen.decision !== "CLEAR_FAST" ? "Upload corrected documents again" : "Choose photos or scans"}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onChange={(e) => onFiles(e.target.files)} />
+                  </label>
+                  {c.hasDemoDocs && (
+                    <button onClick={() => submitDocs({ demo: true })} className="rounded-xl bg-ink py-2.5 text-[13px] font-semibold text-white">
+                      Use demo corrected documents
+                    </button>
+                  )}
+                  <p className="text-[11.5px] text-muted">If documents are still pending, we&apos;ll remind you again in 4 hours.</p>
+                </div>
+              )}
+              {upload === "error" && <div className="mt-2 text-[12px] text-escalate">{uploadErr}</div>}
+            </section>
+    </>
+  ) : null;
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-bar via-bar-2 to-bg">
@@ -174,16 +311,16 @@ export default function TalkPage() {
                   <div className="font-mono text-[17px] font-semibold tabular">AWB {fmtAwb(c.awb)}</div>
                   <div className="truncate text-[13px] text-ink-2">{c.brief.goods}</div>
                 </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${resolved ? "bg-clear-soft text-clear" : "bg-hold-soft text-hold"}`}>
-                  {resolved ? "Updated" : "On hold"}
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${cleared ? "bg-clear-soft text-clear" : "bg-hold-soft text-hold"}`}>
+                  {cleared ? "Cleared" : "On hold"}
                 </span>
               </div>
               <div className="mt-3 flex items-center gap-2 border-t border-line pt-3 font-mono text-[12px] text-muted">
                 <span>{c.brief.lane}</span>
               </div>
-              {asks.length > 0 && (
+              {asks.length > 0 && !cleared && (
                 <div className="mt-3 rounded-xl bg-sunken p-3">
-                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">What we need from you</div>
+                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Required documents</div>
                   <ul className="space-y-1.5">
                     {asks.map((a, i) => (
                       <li key={i} className="flex gap-2 text-[13.5px] leading-snug text-ink">
@@ -196,23 +333,25 @@ export default function TalkPage() {
               )}
             </section>
 
+            {uploadFirst && uploadCard}
+
             {/* Voice panel */}
-            <section className="flex flex-1 flex-col rounded-2xl bg-surface shadow-xl shadow-black/10">
+            <section className="flex flex-col rounded-2xl bg-surface shadow-xl shadow-black/10">
               <div className="flex flex-col items-center gap-3 px-4 pt-6 pb-4">
                 <button
                   onClick={state === "idle" || state === "error" ? start : undefined}
                   disabled={state === "connecting" || state === "ended"}
-                  aria-label={state === "idle" ? "Start talking to the agent" : statusText}
+                  aria-label={state === "idle" ? (isCall ? "Answer the call" : "Start talking to the agent") : statusText}
                   className={`orb relative grid size-24 place-items-center rounded-full text-white transition-all duration-300 ${
                     state === "live" ? (speaker === "agent" ? "orb-agent bg-accent scale-105" : speaker === "shipper" ? "orb-user bg-clear scale-105" : "bg-accent") :
-                    state === "ended" ? "bg-faint" : state === "connecting" ? "bg-accent/70" : "orb-idle cursor-pointer bg-accent hover:scale-105"
+                    state === "ended" ? "bg-faint" : state === "connecting" ? "bg-accent/70" : isCall ? "orb-user cursor-pointer bg-clear hover:scale-105" : "orb-idle cursor-pointer bg-accent hover:scale-105"
                   }`}
                 >
-                  {state === "connecting" ? <Loader2 className="size-9 animate-spin" /> : state === "ended" ? <CheckCircle2 className="size-9" /> : muted ? <MicOff className="size-9" /> : <Mic className="size-9" />}
+                  {state === "connecting" ? <Loader2 className="size-9 animate-spin" /> : state === "ended" ? <CheckCircle2 className="size-9" /> : muted ? <MicOff className="size-9" /> : isCall && state === "idle" ? <Phone className="size-9" /> : <Mic className="size-9" />}
                 </button>
                 <div className="text-center">
-                  <div className="text-[15px] font-semibold">{state === "idle" ? "Talk to our agent" : statusText}</div>
-                  {state === "idle" && <div className="mt-0.5 text-[12.5px] text-muted">Takes about a minute. Your browser will ask for the microphone.</div>}
+                  <div className="text-[15px] font-semibold">{state === "idle" ? (isCall ? "Incoming call · Customs desk" : "Call us") : statusText}</div>
+                  {state === "idle" && <div className="mt-0.5 text-[12.5px] text-muted">{isCall ? "Tap to answer. Your browser will ask for the microphone." : "Takes about a minute. Your browser will ask for the microphone."}</div>}
                 </div>
                 {state === "error" && (
                   <div className="flex w-full items-start gap-2 rounded-xl bg-escalate-soft p-3 text-[13px] text-escalate">
@@ -234,8 +373,8 @@ export default function TalkPage() {
                       </div>
                     ))}
                     {outcome && (
-                      <div className={`slide-up mt-1 flex items-start gap-2 rounded-xl border p-2.5 text-[13px] ${resolved ? "border-clear/30 bg-clear-soft text-clear" : "border-line bg-surface text-ink-2"}`}>
-                        {resolved ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> : <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin" />}
+                      <div className="slide-up mt-1 flex items-start gap-2 rounded-xl border border-line bg-surface p-2.5 text-[13px] text-ink-2">
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" />
                         <span>{outcome}</span>
                       </div>
                     )}
@@ -251,11 +390,13 @@ export default function TalkPage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="p-3 text-center text-[12.5px] text-muted">Thanks, you can close this page.</div>
+                    <div className="p-3 text-center text-[12.5px] text-muted">Call ended. Upload the corrected documents below.</div>
                   )}
                 </>
               )}
             </section>
+
+            {!uploadFirst && uploadCard}
 
             <audio ref={audio} autoPlay />
             <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted">

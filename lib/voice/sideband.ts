@@ -2,7 +2,7 @@
 // and capture the transcript. If the call ends without an answer → Telegram fallback.
 import OpenAI from "openai";
 import { OpenAIRealtimeWS } from "openai/realtime/ws";
-import { submitAnswer } from "./agent";
+import { recordResponse } from "./agent";
 import { addTranscript, getCase, updateCase } from "./store";
 import { fallbackToMessage } from "./outreach";
 
@@ -20,12 +20,12 @@ export function attachSideband(token: string, callId: string) {
           addTranscript(token, "agent", String(ev.transcript ?? ""));
           break;
         case "response.function_call_arguments.done": {
-          if (ev.name !== "submit_shipper_answer") break;
-          let args: { answer?: string; identity_confirmed?: boolean } = {};
+          if (ev.name !== "record_shipper_response") break;
+          let args: { summary?: string; will_resubmit_documents?: boolean; identity_confirmed?: boolean } = {};
           try {
             args = JSON.parse(String(ev.arguments ?? "{}"));
           } catch {}
-          const out = await submitAnswer(token, args.answer ?? "", Boolean(args.identity_confirmed));
+          const out = recordResponse(token, args.summary ?? "", Boolean(args.will_resubmit_documents), Boolean(args.identity_confirmed));
           ws.send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: String(ev.call_id), output: out } });
           ws.send({ type: "response.create" });
           break;
@@ -41,8 +41,12 @@ export function attachSideband(token: string, callId: string) {
 
 export async function onCallEnded(token: string) {
   const c = getCase(token);
-  if (!c || c.status === "messaged") return;
-  if (c.answered) return;
+  if (!c || c.status === "messaged" || c.status === "resolved") return;
+  if (c.status === "awaiting_documents") {
+    // Shipper talked to the agent: send the upload link we promised on the call.
+    await fallbackToMessage(token, "discussed");
+    return;
+  }
   updateCase(token, { status: c.status === "in_call" ? "call_ended" : "call_unanswered" });
-  await fallbackToMessage(token, true);
+  await fallbackToMessage(token, "unanswered");
 }

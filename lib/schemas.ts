@@ -23,6 +23,8 @@ export const ShipmentInputSchema = z.object({
   awb: z.string().max(20).optional(),
   /** HS code the shipper wrote on the invoice (checked against ours → HS_MISMATCH). */
   declaredHsCode: z.string().max(20).optional(),
+  /** Document types present in the shipper's bundle (set by /api/ingest). Satisfies rules' required documents. */
+  providedDocs: z.array(z.string()).optional(),
   /** Extra facts from the shipper's documents (photo observations, materials…), set by /api/ingest. */
   evidence: z.string().max(2000).optional(),
 });
@@ -148,7 +150,15 @@ export const DecisionResultSchema = z.object({
 });
 export type DecisionResult = z.infer<typeof DecisionResultSchema>;
 
-export const DocKindEnum = z.enum(["commercial_invoice", "packing_list", "shipping_label", "product_photo", "other"]);
+export const DocKindEnum = z.enum([
+  "commercial_invoice",
+  "packing_list",
+  "shipping_label",
+  "dangerous_goods_declaration",
+  "permit_or_certificate",
+  "product_photo",
+  "other",
+]);
 export type DocKind = z.infer<typeof DocKindEnum>;
 
 /** What the Documents agent read from the shipper's paperwork (returned by /api/ingest). */

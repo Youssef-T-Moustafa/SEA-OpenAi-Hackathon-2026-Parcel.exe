@@ -91,10 +91,14 @@ export async function route(c: Classification, round: number, ctx: AgentCtx): Pr
 function combine(rules: Omit<ReturnType<typeof applyPolicy>, "checks" | "triggers">, model: Decision, modelConf: number, via: RouterResult["decidedBy"]): RouterResult {
   // The model may only make the outcome stricter, and only when it is reasonably sure.
   const wantsStricter = stricter(rules.decision, model) !== rules.decision;
-  const decision = wantsStricter && modelConf >= MODEL_OVERRIDE_MIN_P ? model : rules.decision;
+  // A HOLD must ask the shipper for something: the model can't hold a parcel when nothing sender-fixable remains.
+  const emptyHold = model === "HOLD" && rules.requiredActions.length === 0;
+  const decision = wantsStricter && modelConf >= MODEL_OVERRIDE_MIN_P && !emptyHold ? model : rules.decision;
   const reasons = [...rules.reasons];
   if (decision !== rules.decision) {
     reasons.unshift(`Model judgement escalated the rule outcome ${rules.decision} → ${decision} (p=${modelConf.toFixed(2)})`);
+  } else if (wantsStricter && emptyHold) {
+    reasons.push(`Model leaned HOLD (p=${modelConf.toFixed(2)}) but nothing remains for the shipper to fix; rules stand`);
   } else if (wantsStricter) {
     reasons.push(`Model leaned ${model} (p=${modelConf.toFixed(2)}) but below the ${MODEL_OVERRIDE_MIN_P} override threshold; rules stand`);
   }

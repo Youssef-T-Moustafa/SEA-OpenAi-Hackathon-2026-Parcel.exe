@@ -19,6 +19,6 @@ export function GET(req: Request) {
   }).filter((x) => x.result && x.result.input);
   const pick = (want ? candidates.find((x) => x.s.id === want) : null) ?? candidates.find((x) => x.result!.decision.decision !== "CLEAR_FAST") ?? candidates[0];
   if (!pick) return Response.json({ error: "No recorded shipment results available" }, { status: 404 });
-  const c = createCase(pick.s.awb, pick.result!);
+  const c = createCase(pick.s.awb, pick.result!, { phone: "dev", test: true });
   return Response.redirect(new URL(`/talk/${c.token}`, url.origin), 302);
 }

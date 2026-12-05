@@ -55,7 +55,15 @@ describe("trace with model calls", () => {
     routeP = 0.43;
     const r = await runPipeline(input);
     expect(r.decision.decision).toBe("CLEAR_FAST");
-    expect(r.decision.reasons.at(-1)).toMatch(/below the 0.6 override threshold/);
+    expect(r.decision.reasons.at(-1)).toMatch(/rules stand/);
+  });
+
+  it("a confident model HOLD cannot hold a parcel when nothing is left for the shipper to fix", async () => {
+    routeChoice = "HOLD";
+    routeP = 0.9;
+    const r = await runPipeline(input);
+    expect(r.decision.decision).toBe("CLEAR_FAST");
+    expect(r.decision.reasons.at(-1)).toMatch(/nothing remains for the shipper to fix/);
   });
 
   it("records every OpenAI call with model, api, latency and tokens", async () => {
