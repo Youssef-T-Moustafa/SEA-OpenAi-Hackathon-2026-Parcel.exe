@@ -92,6 +92,42 @@ Stable IDs retain gaps deliberately: only sources used by the published handoff 
 - The PDFs publish international totals, without inbound/outbound columns. Whole-item conversion = thousands × 1,000; monthly averages = quarter / 3. No monthly observations, directional split or annualized 2026 projection is asserted. These are courier items, not all-mode freight or unique orders.
 - Secondary articles were discovery leads only. Their unverified full-year totals and extrapolations were not imported. The quarterly counts above were checked directly against MCMC PDFs on 5 December 2026.
 
+## Monthly, annual and revised-quarter expansion — 5 December 2026
+
+All source files below were downloaded from the publisher. Selected data rows were parsed and visually inspected; numeric reproduction is separate from a claim that the publisher's underlying records are error-free.
+
+| ID | Source | Reporting period / retrieval | Inspected location | Verified use |
+|---|---|---|---|---|
+| S127 | [RMCD online-service statistics 2024](https://www.customs.gov.my/images/01-utama/statistik/sspo24-new.pdf) | January–December 2024 | Page 1, e-Declare rows 1–2 | All 12 monthly K1/K2 pairs visually checked; sums reproduce printed totals. |
+| S128 | [RMCD online-service statistics, December 2025 edition](https://www.customs.gov.my/images/01-utama/statistik/Statistik-PO-2025-Disember-2025.pdf) | January–December 2025 | Page 1, e-Declare rows 1–2 | All 12 monthly K1/K2 pairs visually checked; sums reproduce printed totals. January/March repetitions retained as published. |
+| S129 | [RMCD online-service statistics, October 2026 edition](https://www.customs.gov.my/images/01-utama/statistik/2026/Oktober_2026_Statistik.pdf) | January–October 2026 | Page 1, e-Declare rows 1–2 | Ten monthly K1/K2 pairs visually checked; sums reproduce printed totals; November/December blank. |
+| S130 | [MCMC Postal and Courier Statistics Q2 2024](https://www.mcmc.gov.my/skmmgovmy/media/General/Resources/P-C-2Q-2024_Eng.pdf) | April–June 2024 with Q1 comparator | PDF page 8, packages/parcels | Q1 domestic comparator revised from original Q1 release; all selected parcel figures visually checked. |
+| S131 | [MCMC Postal and Courier Statistics Q4 2024](https://www.mcmc.gov.my/skmmgovmy/media/General/Resources/Statistics/2025/P-C-4Q-2024_BI.pdf) | October–December 2024 with Q3 comparator | PDF page 8, packages/parcels | Underlined Q3 comparator revisions used; current Q4 values also agree with Q1 2025 comparator. |
+| S132 | [MCMC Postal and Courier Facts & Figures Q2 2025](https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-2Q2025-Postal-Eng-181125.pdf) | April–June 2025 with revised Q1 comparator | PDF/printed pages 9,11 | Visually checked Q1 revised domestic 350,076.8 and international 3,895.6 thousand; Q2 341,649.5 / 4,873.5 thousand. |
+| S133 | [MCMC Postal and Courier Facts & Figures Q2 2026](https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/04-MCMC-2Q2026-Postal-Eng.pdf) | April–June 2026 with Q1 comparator | PDF/printed pages 9,11 | Visually checked Q2 domestic 449,025.1 and international 3,405.7 thousand. Q1 comparator unchanged; supports H1 sum. |
+| S134 | [MCMC Industry Performance Report 2024](https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-IPR-2024_V-241025-2.pdf) | Reporting year 2024; file linked from official industry-report index | Printed page 269 / PDF 271, Courier Traffic; printed pp 147–148 | Annual domestic/international parcel row visually checked: 1,192,927.2 / 21,767.8 thousand. Annual vintage differs from quarter sum; monthly dashboard description does not supply monthly data. |
+| S135 | [RMCD statistics index](https://www.customs.gov.my/en/statistic) | Checked 5 December 2026 | Download links for 2024–2026 | Direct HTML links identify S127–S129; latest 2026 link is October, not a full year. |
+| S136 | [MCMC Postal/Courier Pocket Book index](https://www.mcmc.gov.my/en/resources/statistics/postal-courier-pocket-book-of-statistics) | Checked 5 December 2026 | Quarterly publication links | Latest linked edition Q2 2026; original URLs discovered from publisher HTML, not secondary claims. |
+
+PDF SHA256 fingerprints:
+
+- S127: `490bf406189ee56361cff051cf4b6e04296ea3756b7d0b9252326323b732fc81`.
+- S128: `e6b5fee7afb165204a7f4c272f62f2c534cbacb26003090d4ff711e579f7b463`.
+- S129: `59de50e50cbd39dab0bca4ceb3ac769d81ffbdd69741f3924532421b1a0f18c0`.
+- S130: `a071c43e4d727277ca700befa662b1a914511e0d3d27839fa53c95d3faecac5e`.
+- S131: `f87e6a5d9431206e4be7b62bcad6311b4aef9b4061a4b98f9666d2c1bb3d58af`.
+- S132: `e6ac125ea3af1320254624f0b11a9db2d01f877ee9d9d0b303c93e7c6f5ba564`.
+- S133: `9ced936a735f267278ef45d1e07a246dc9c4d7e55499712e4d0514ec4b86d17f`.
+- S134: `3eb55e84096413bc562d3493d41f87e25bb27bc6be69a106cddb3e1c304b1b70`.
+
+Reproduction and unresolved differences:
+
+- Monthly sums (K1 / K2): 2024 **5,424,516 / 5,685,033**; 2025 **5,687,410 / 5,551,283**; Jan–Oct 2026 **4,849,936 / 4,391,583**. All equal their own printed totals. Average denominator is 12, 12 and 10 respectively; blank months are not zero.
+- S123/S124 annual electronic-declaration figures exceed the monthly-service series by 70,044 / 75,327 (2024) and 42,377 / 47,181 (2025). The inspected publications do not resolve this. Adding AEO rows does not reproduce those differences; no deduplication or reconciliation is invented.
+- For 2024 parcel quarters, use the later Q1 comparator from S130 and revised Q3 comparator from S131. Quarter sums: domestic 1,194,246,400; international 21,712,600. S134 annual values differ by −1,319,200 / +55,200 respectively. No invented adjustment to a particular quarter.
+- S132 revises Q1 2025 parcels; summing revised Q1 with Q2–Q4 gives domestic 1,513,592,700 and international 17,361,700. H1 2026 sums are 901,829,400 / 6,864,600. Multiply source thousands by 1,000 before summing; conversions do not add precision. This supersedes discovery articles using unrevised Q1 2025 values.
+- Discovery checked RMCD's current statistics index and annual reports, MCMC's quarterly and industry-report indexes, and searches for monthly/directional parcel datasets. No public monthly parcel export or national parcel inbound/outbound split was verified. MCMC's described Parcel Analytics Dashboard is not treated as an accessible dataset. Latest linked coverage: customs October 2026; courier Q2 2026. Full-year 2026 remains incomplete as of the research date.
+
 ## Publication boundary
 
 The incoming volume brief and earlier model reports were research leads, not authorities. Only supported findings were selected for this publication. Raw reports, historical research leads, assumed ROI/market share and unsupported error/delay/cost claims were not imported into Prod. This does not certify every pre-existing statement or runtime data row elsewhere in the repository.

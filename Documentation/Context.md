@@ -611,7 +611,7 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 | **G6** | HS rows, restrictions, price bands: validated data | Credibility | Hasan / Youssef integration | Research 03 delivered: sourced descriptions and conditions for S1–S13. Runtime rows/expected decisions still require case-level review; price bands remain illustrative. |
 | **G7** | Decisions API exact request shape, availability, limits on our key | Router agent | Youssef | ⬜ test first, log in §15 |
 | **G8** | Vision input payload size on Vercel functions (body size limit) | P1 feature | Youssef | ⬜ test early; downscale images client-side |
-| **G9** | Sourced hold-impact stats | Pitch credibility | Hasan | Research 02 supplies verified national declaration workload and MCMC international courier packages/parcels (Q1 2026: 3,458,900). The courier source has no inbound/outbound split; national avoidable hold-cost/error-rate claims are excluded. |
+| **G9** | Sourced hold-impact stats | Pitch credibility | Hasan | Research 02 now gives reported monthly e-Declare K1/K2 for 2024–2025 and Jan–Oct 2026, annual/YTD totals and averages; MCMC physical-parcel quarters through Q2 2026. Keep monthly-service and annual-report series separate. Parcel monthly observations/directional split and national avoidable hold-cost/error-rate claims remain unverified. |
 | **G10** | Vercel deployment protection off for production | Judges must open the link | Youssef | ⬜ |
 | **G11** | Do we show duty/tax at all? | Scope + risk of wrong numbers | Team | Proposed: **no**, only an illustrative band if time |
 | **G12** | Final names/logos (no third-party brands) | Legal hygiene | Yasith | ⬜ |
@@ -642,6 +642,8 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 ## 14. Sources (public, `[FACT]` items above)
 
 - Published research and inspected locations: [Research/SOURCES.md](Research/SOURCES.md).
+- RMCD monthly-service tables, 2024: https://www.customs.gov.my/images/01-utama/statistik/sspo24-new.pdf ; 2025: https://www.customs.gov.my/images/01-utama/statistik/Statistik-PO-2025-Disember-2025.pdf ; Jan–Oct 2026: https://www.customs.gov.my/images/01-utama/statistik/2026/Oktober_2026_Statistik.pdf
+- MCMC quarterly parcel releases (current linked edition Q2 2026): https://www.mcmc.gov.my/en/resources/statistics/postal-courier-pocket-book-of-statistics ; 2024 annual parcel table, printed p 269: https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-IPR-2024_V-241025-2.pdf#page=271
 - RMCD Annual Report 2025, electronic K1/K2 p 224: https://www.customs.gov.my/images/penerbitan/laporan-tahunan-JKDM-2025.pdf#page=226
 - Current ordinary-duty order, P.U.(A)384/2025: https://www.customs.gov.my/images/06-prosedur/perintah-kastam/perintah/PUA_384.pdf
 - DHL Malaysia hold causes: https://www.dhl.com/my-en/home/express/shipping-and-tracking/customs/customs-clearance.html
@@ -674,6 +676,7 @@ Add one line per decision: `date time · decision · by whom · why`.
 
 | When | Decision | By | Why |
 |---|---|---|---|
+| 5 Dec, monthly volume expansion | Publish reported months, annual/YTD totals and calculated averages in Research 02; preserve source-series differences and revisions; no invented parcel months or full-year 2026 | Hasan request; Codex primary-source verification | 34 monthly K1/K2 pairs verified; parcel coverage extended to H1 2026; team can use source-labelled figures directly |
 | 5 Dec, research handoff | Publish verified research directly to Prod: two working references plus source index; retain conditions and exclude raw reports/unsupported forecasts | Hasan request; Codex research audit | Usable app/pitch evidence; 2025 customs-volume access gap resolved; build scope and runtime contracts unchanged |
 | 5 Dec, 10:30 | Domain = logistics customs compliance; Copilot + Control Tower; directions = Autonomous & Adaptive + Deep Domain | Team (prior) | Real pain, demo-able, hits two directions |
 | 5 Dec, 10:40 | **Host on Vercel** (Next.js), not ChatGPT Sites; all data stays in the repo as JSON; no database | Youssef | Simpler, native host; local-only data |

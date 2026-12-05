@@ -1,6 +1,8 @@
 # Verified numbers, pitch evidence and calculations
 Checked 5 December 2026. Working file 1 of 2; [Malaysia and cross-border rules](03-MALAYSIA-REGULATORY-CASE.md) is file 2. Each external fact below has an inspected primary source. Formulas have checked arithmetic and explicit definitions; their outputs depend on supplied inputs. No measured savings or prototype results are established here. Product scope belongs to the team.
 
+For volumes, start with [reported monthly inbound/outbound counts](#reported-monthly-counts), then [yearly/YTD totals and averages](#yearly--year-to-date-totals-and-monthly-averages-same-monthly-series). [Physical parcel figures](#physical-courier-packagesparcels-20242026) are a separate series.
+
 ## What is factual, and how to use it
 
 **There are verified facts here:** the official statistics below and the values read from the supplied synthetic PDFs. Example inputs and proposed measurement definitions are identified separately.
@@ -13,36 +15,90 @@ Checked 5 December 2026. Working file 1 of 2; [Malaysia and cross-border rules](
 
 The conditions below govern the calculations. They are not evidence that those conditions hold in a real business or shipment.
 
-## Physical packages and parcels: verified 2026 evidence
+## Monthly inbound/outbound counts, 2024–2026
 
-**MCMC reports 3,458,900 international courier packages and parcels in January–March 2026.** This is a reported physical-item volume, separate from customs declarations. The source presents a single international category; it does **not** provide an inbound/outbound split [S126].
+**34 reported months verified:** January–December 2024, January–December 2025 and January–October 2026. These are RMCD **e-Declare K1 import / K2 export online-service transactions**, read directly from the monthly tables, not annual totals divided into months. Sources: [2024][S127], [2025][S128], [2026 through October][S129], page 1, rows 1–2. The [official statistics index][S135] links these editions as checked on 5 December 2026.
 
-| Observed period | International packages/parcels | Domestic packages/parcels | International monthly average, calculated | Source |
-|---|---:|---:|---:|---|
-| July–September 2025 (Q3) | 5,039,500 | 387,075,100 | 1,679,833 | [MCMC Q4 2025][S125], p 9, previous-quarter values |
-| October–December 2025 (Q4) | 3,553,100 | 434,791,300 | 1,184,367 | [MCMC Q4 2025][S125], p 9; also reproduced in S126 |
-| January–March 2026 (Q1) | 3,458,900 | 452,804,300 | 1,152,967 | [MCMC Q1 2026][S126], p 9 |
+### Reported monthly counts
 
-**Reproduction:** the source unit is thousands (`'000`); multiply by 1,000. Monthly average = reported quarter total / 3, rounded to the nearest item. These averages are not separate observed January, February or March counts. Values retain the source's precision; conversion to whole items adds no precision. Both reports' p 11 says courier statistics cover all active courier licensees conducting courier activity and defines traffic periods by quarter. This table uses only packages/parcels, excluding the separately reported express-document and other-item categories. It is not all-mode international freight or a count of unique orders/customers.
+| Month | 2024 inbound K1 | 2024 outbound K2 | 2025 inbound K1 | 2025 outbound K2 | 2026 inbound K1 | 2026 outbound K2 |
+|---|---:|---:|---:|---:|---:|---:|
+| January | 463,288 | 520,892 | 450,930 | 454,542 | 521,121 | 502,021 |
+| February | 388,047 | 429,710 | 416,869 | 434,424 | 445,079 | 406,751 |
+| March | 442,496 | 482,769 | 450,930 | 454,542 | 384,912 | 304,606 |
+| April | 397,922 | 405,986 | 415,634 | 390,321 | 451,490 | 344,314 |
+| May | 476,963 | 496,064 | 500,354 | 496,268 | 426,531 | 303,093 |
+| June | 433,072 | 442,252 | 444,584 | 430,083 | 547,528 | 513,126 |
+| July | 492,282 | 509,703 | 532,236 | 523,380 | 564,526 | 541,361 |
+| August | 490,355 | 514,274 | 509,154 | 496,261 | 511,785 | 486,051 |
+| September | 422,658 | 441,566 | 442,431 | 424,712 | 438,035 | 459,147 |
+| October | 488,587 | 512,193 | 519,187 | 507,933 | 558,929 | 531,113 |
+| November | 480,042 | 475,082 | 511,726 | 484,364 | Not reported | Not reported |
+| December | 448,804 | 454,542 | 493,375 | 454,453 | Month incomplete | Month incomplete |
 
-**Ready-to-use slide:** “Malaysia's licensed couriers handled 3.46 million international packages and parcels in Q1 2026—about 1.15 million per month on average.” Footnote: MCMC, *Postal and Courier Facts & Figures, Q1 2026*, pp 9,11. This is a historical quarter, not full-year 2026 or a forecast.
+November 2026 is blank in the latest linked table; December is still in progress on the research date. Neither is zero. **No full-year 2026 actual total exists yet.** No interpolation, forecast or invented monthly parcel count is included.
 
-**Which number to use:** use MCMC for physical international courier volume; use K1/K2 below for directional customs-document workload. Do not add the two series, turn the international category into inbound or outbound counts, or use the customs import/export ratio to manufacture a parcel split. Neither table establishes how many items need our app or have documentation errors. A nationwide physical-parcel inbound/outbound split remains unverified.
+### Yearly / year-to-date totals and monthly averages: same monthly series
 
-## Malaysia inbound and outbound declaration workload
+| Period | Months counted | Inbound K1 total | Outbound K2 total | Combined, calculated | K1 monthly average | K2 monthly average | Combined monthly average |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2024 full year | 12 | 5,424,516 | 5,685,033 | 11,109,549 | 452,043.00 | 473,752.75 | 925,795.75 |
+| 2025 full year | 12 | 5,687,410 | 5,551,283 | 11,238,693 | 473,950.83 | 462,606.92 | 936,557.75 |
+| 2026 Jan–Oct (YTD) | 10 | 4,849,936 | 4,391,583 | 9,241,519 | 484,993.60 | 439,158.30 | 924,151.90 |
 
-**Published counts, independently checked in the original RMCD reports.** K1 is the import series and K2 the export series here. These are the reports' electronic customs-declaration counts across commodity groups, not unique physical shipments, parcels, orders, containers or AWBs. They do not establish coverage of all non-electronic or special procedures.
+**Exact calculation:** total = sum of the displayed reported months; monthly average = total / months counted. The K1/K2 sums reproduce all six printed totals exactly. Averages above are rounded to two decimals, not new observations; retain the integer total and denominator for exact arithmetic. The source's January and March 2025 K1 values match each other, as do K2; that repetition is present in the original PDF and has not been altered or explained away.
 
-| Year | K1 imports | K2 exports | K1 + K2, calculated | K1/month, calculated | K2/month, calculated | Combined/month, calculated | Source |
+**Use:** label charts “RMCD e-Declare online-service transactions.” K1/K2 provide direction for declaration workload, not unique parcels, shipments, customers or orders. AEO registrations are separate rows and are not added without a proven coverage/deduplication rule. Published-source verification does not prove every underlying record or explain differences between RMCD publications.
+
+### Annual-report series: keep separate from the monthly tables
+
+The previously published annual-report figures remain correctly transcribed. They are a **different published series** from the online-service table above; the sources do not explain the reconciliation. Do not splice an annual-report total onto the monthly series or allocate the difference to a particular month.
+
+| Year | Annual-report electronic K1 | Annual-report electronic K2 | Combined | K1/month average | K2/month average | Combined/month average | Source |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 2024 | 5,494,560 | 5,760,360 | 11,254,920 | 457,880 | 480,030 | 937,910 | [RMCD 2024 report][S123], printed p 272 / PDF page 273 |
-| 2025 | 5,729,787 | 5,598,464 | 11,328,251 | 477,482 | 466,539 | 944,021 | [RMCD 2025 report][S124], printed p 224 / PDF page 226 |
+| 2024 | 5,494,560 | 5,760,360 | 11,254,920 | 457,880.00 | 480,030.00 | 937,910.00 | [S123], printed p 272 / PDF 273 |
+| 2025 | 5,729,787 | 5,598,464 | 11,328,251 | 477,482.25 | 466,538.67 | 944,020.92 | [S124], printed p 224 / PDF 226 |
 
-Monthly averages = annual count / 12, rounded to the nearest whole declaration; they are not observed monthly counts. The 2024 K2 bar prints `5,760360`; the table normalizes the separator to 5,760,360. Both charts were rendered and visually inspected. The supplied volume brief's 2025 verification gap is now resolved by direct retrieval of the official PDF.
+Annual-report minus monthly-table totals: **2024 K1 +70,044; K2 +75,327; 2025 K1 +42,377; K2 +47,181.** Cause not established. Annual-report averages use 12 months, rounded to two decimals. The 2024 K2 chart prints `5,760360`; the separator is normalized above. No comparable 2026 annual-report count is established.
 
-**Ready-to-use slide:** “Malaysia recorded 5.60 million electronic export declarations in 2025—about 467,000 per month on average.” Footnote: RMCD Annual Report 2025, p 224, electronic K2 series. Use “declarations,” not “parcels” or “customers.”
+**Ready-to-use monthly-series pitch:** “RMCD recorded 4,849,936 import and 4,391,583 export e-Declare transactions in January–October 2026: 9,241,519 combined, averaging 924,151.9 per month.” [S129] For the prior annual-report pitch, retain its series label: “Malaysia recorded 5.60 million electronic export declarations in RMCD's 2025 annual-report series.” [S124]
 
-### Document-processing context: separate populations
+## Physical courier packages/parcels, 2024–2026
+
+MCMC publishes an **international category without inbound/outbound columns**. The inspected public releases give quarterly and annual counts, not January/February/etc. physical-parcel observations. No monthly physical-parcel series or national directional parcel split was verified. Use customs transactions above for the reported monthly directional workload; they are not a conversion into parcels.
+
+### Reported quarters and calculated monthly averages
+
+| Quarter / months | International packages/parcels | Domestic packages/parcels | International monthly average | Domestic monthly average | Source / selected vintage |
+|---|---:|---:|---:|---:|---|
+| 2024 Q1 (Jan–Mar) | 5,900,200 | 276,731,800 | 1,966,733.33 | 92,243,933.33 | [S130] p 8, Q1 comparator |
+| 2024 Q2 (Apr–Jun) | 5,404,000 | 271,800,000 | 1,801,333.33 | 90,600,000.00 | [S130] p 8 |
+| 2024 Q3 (Jul–Sep) | 6,050,100 | 299,063,700 | 2,016,700.00 | 99,687,900.00 | [S131] p 8, revised Q3 comparator |
+| 2024 Q4 (Oct–Dec) | 4,358,300 | 346,650,900 | 1,452,766.67 | 115,550,300.00 | [S131] p 8 |
+| 2025 Q1 (Jan–Mar) | 3,895,600 | 350,076,800 | 1,298,533.33 | 116,692,266.67 | [S132] p 9, revised Q1 comparator |
+| 2025 Q2 (Apr–Jun) | 4,873,500 | 341,649,500 | 1,624,500.00 | 113,883,166.67 | [S132] p 9 |
+| 2025 Q3 (Jul–Sep) | 5,039,500 | 387,075,100 | 1,679,833.33 | 129,025,033.33 | [S125] p 9, Q3 comparator |
+| 2025 Q4 (Oct–Dec) | 3,553,100 | 434,791,300 | 1,184,366.67 | 144,930,433.33 | [S125] p 9 |
+| 2026 Q1 (Jan–Mar) | 3,458,900 | 452,804,300 | 1,152,966.67 | 150,934,766.67 | [S133] p 9, Q1 comparator |
+| 2026 Q2 (Apr–Jun) | 3,405,700 | 449,025,100 | 1,135,233.33 | 149,675,033.33 | [S133] p 9 |
+
+### Annual / year-to-date parcel totals and averages
+
+| Period / basis | International | Domestic | Combined, calculated | International/month average | Domestic/month average | Combined/month average |
+|---|---:|---:|---:|---:|---:|---:|
+| 2024 annual report [S134] | 21,767,800 | 1,192,927,200 | 1,214,695,000 | 1,813,983.33 | 99,410,600.00 | 101,224,583.33 |
+| 2025, sum of four quarters [S132, S125] | 17,361,700 | 1,513,592,700 | 1,530,954,400 | 1,446,808.33 | 126,132,725.00 | 127,579,533.33 |
+| 2026 Jan–Jun (H1), sum of two quarters [S133] | 6,864,600 | 901,829,400 | 908,694,000 | 1,144,100.00 | 150,304,900.00 | 151,449,000.00 |
+
+**Precision and method:** MCMC source units are thousands (`'000`) with one decimal; multiply by 1,000. These are exact conversions of published rounded values, **not single-parcel precision**. Quarterly monthly averages = quarter / 3; yearly averages = annual / 12; H1 averages = H1 / 6. Displayed averages are rounded to two decimals. The 2025 and H1 2026 totals are our sums of published quarters, not separately published annual totals. These cover packages/parcels only, excluding express documents and other courier items. MCMC's 2025/2026 notes specify active courier licensees conducting courier activity.
+
+**Revisions matter:** S132 revises Q1 2025 international parcels from 3,887,600 to **3,895,600** and domestic from 350,066,200 to **350,076,800**. Use the revised values. The 2024 quarterly vintages above sum to 21,712,600 international and 1,194,246,400 domestic items; the later annual report [S134], printed p 269 / PDF 271, instead reports 21,767,800 and 1,192,927,200. Preserve both: annual minus quarter-sum = **+55,200 international / −1,319,200 domestic**. No quarter-level allocation of that revision is established. Use the annual report for the 2024 annual headline and the cited quarter vintages for quarterly history.
+
+**2026 coverage:** Q2 is the latest release linked on the [MCMC quarterly index][S136] when checked on 5 December 2026. July–December parcel counts and a full-year 2026 total are not established. The report describes a Parcel Analytics Dashboard [S134, printed pp 147–148], but its existence is not evidence of a public monthly dataset; no monthly export was retrieved.
+
+**Ready-to-use parcel pitch:** “Malaysia's licensed couriers handled 6.8646 million international packages and parcels in the first half of 2026—an average of 1.1441 million per month.” [S133] These are physical courier items; do not add them to customs declarations or use the K1/K2 ratio to invent an inbound/outbound parcel split. Neither series establishes documentation-error rates, eligible app cases or TAM.
+
+## Document-processing context: separate populations
 
 | Published workflow measure | 2024 | 2025 | Source/location and interpretation |
 |---|---:|---:|---|
@@ -53,9 +109,9 @@ Monthly averages = annual count / 12, rounded to the nearest whole declaration; 
 
 Do not add these to K1/K2 or to each other as unique shipment volume. MyOGA status counts are not national documentation-error rates. The 2025 report also describes MyCIEDS as a document-management system integrated with SMK (p 231); the problem is not that Malaysian customs has no digital infrastructure.
 
-**Separate K1 verification series:** S124 p 202 / PDF 204 reports 5,908,738 K1 records in 2025: 4,710,398 direct releases (79.72%), 1,196,727 document examinations (20.25%) and 1,613 physical inspections (0.03%). Components sum to the reported total. This population exceeds the electronic K1 chart by **178,951**; the inspected tables do not explain the reconciliation. Use the electronic series for the inbound/outbound table above. A document examination is not proof of an error, avoidable delay or addressable case, and these import rates cannot be applied to exports.
+**Separate K1 verification series:** S124 p 202 / PDF 204 reports 5,908,738 K1 records in 2025: 4,710,398 direct releases (79.72%), 1,196,727 document examinations (20.25%) and 1,613 physical inspections (0.03%). Components sum to the reported total. This population exceeds the annual report's electronic K1 chart by **178,951**; the inspected tables do not explain the reconciliation. Keep it separate from both the monthly e-Declare table and annual electronic-declaration series. A document examination is not proof of an error, avoidable delay or addressable case, and these import rates cannot be applied to exports.
 
-**Commercial use:** national workload is context, not TAM. Use a customer's actual eligible case count for economics; do not assume a market share, one declaration per case, minutes saved, wage or cash-realization rate. No comparable 2026 national declaration count or national hold-cost/error-rate estimate is established by this handoff.
+**Commercial use:** national workload is context, not TAM. Use a customer's actual eligible case count for economics; do not assume a market share, one declaration per case, minutes saved, wage or cash-realization rate. The 2026 monthly e-Declare series above now establishes January–October transaction counts; a full-year total and national hold-cost/error-rate estimate remain unestablished.
 
 ## Malaysia, cross-border and ASEAN numbers
 
@@ -182,3 +238,14 @@ The [source index](SOURCES.md) provides the inspected locations and provenance. 
 [S64]: https://raft.ai/customs-automation
 [S65]: https://www.flexport.com/technology/customs-suite/
 [S66]: https://www.shipsy.ai/international-logistics
+
+[S127]: https://www.customs.gov.my/images/01-utama/statistik/sspo24-new.pdf
+[S128]: https://www.customs.gov.my/images/01-utama/statistik/Statistik-PO-2025-Disember-2025.pdf
+[S129]: https://www.customs.gov.my/images/01-utama/statistik/2026/Oktober_2026_Statistik.pdf
+[S130]: https://www.mcmc.gov.my/skmmgovmy/media/General/Resources/P-C-2Q-2024_Eng.pdf
+[S131]: https://www.mcmc.gov.my/skmmgovmy/media/General/Resources/Statistics/2025/P-C-4Q-2024_BI.pdf
+[S132]: https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-2Q2025-Postal-Eng-181125.pdf
+[S133]: https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/04-MCMC-2Q2026-Postal-Eng.pdf
+[S134]: https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-IPR-2024_V-241025-2.pdf
+[S135]: https://www.customs.gov.my/en/statistic
+[S136]: https://www.mcmc.gov.my/en/resources/statistics/postal-courier-pocket-book-of-statistics
