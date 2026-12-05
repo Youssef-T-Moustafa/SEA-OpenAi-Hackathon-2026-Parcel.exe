@@ -2,21 +2,23 @@
 
 > **Single source of truth for the team.** Everyone reads from this, everyone adds to it. If something is decided, it goes in [§15 Decision log](#15-decision-log). If something is missing, it goes in [§12 Gaps](#12-gaps-and-open-questions) with an owner.
 >
-> **Event:** Sea x OpenAI Regional Codex Hackathon, Malaysia · **Today: Sat 5 Dec 2026** · Kuala Lumpur (Mandarin Oriental)
+> **Event:** Sea x OpenAI Regional Codex Hackathon, Malaysia · **Today: Sat 5 Dec 2026** · Kuala Lumpur (current Malaysia Luma lists Kuala Lumpur Convention Centre; verify any conflicting organizer brief)
 > **Hard deadline: code freeze and submission 17:00 KL time.**
 
-**Legend:** `[FACT]` sourced from a public page (see §14) · `[ASSUMPTION]` our working choice, change it if wrong · `[VERIFY]` must be checked before we state it to judges · `[OWNER: name]` who is on the hook.
+**Legend:** `[FACT]` is supported only within the cited source's scope; a vendor page verifies advertising, not performance. `[ASSUMPTION]` is a working choice; `[VERIFY]` is unresolved; `[OWNER: name]` names responsibility. Research uses VERIFIED / MEASURED / ASSUMPTION / CALCULATED / UNVERIFIED / REJECTED in [the canonical ledger](Research/SOURCES.md).
+
+> **Research audit, 5 December 2026:** start with [the handoff and open decisions](Research/06-RESEARCH-GAPS.md), [sample/regulatory findings](Research/03-MALAYSIA-REGULATORY-CASE.md) and [pitch evidence](Research/05-PITCH-EVIDENCE-BANK.md). These supersede unsupported factual claims below; implementation contracts in §6 remain developer-owned. `CLEAR_FAST` means only supported internal checks passed, never customs release. Decisions API is now documented and generally available [S84–S86]; team access remains untested. No measured product results exist in this documentation-only baseline. Earlier user direction prioritizes a coordinator/shipper correction loop; this bank proposes classification/triage. Team must reconcile that scope before coding; research does not silently choose it.
 
 ---
 
 ## 0. Read this first (60-second version)
 
-- **What we're building:** an AI customs copilot for cross-border parcels. Senders get a *customs-ready goods description + correct HS code* **before** the parcel ships. Behind it, a team of autonomous agents screens each shipment and decides **CLEAR FAST / HOLD / ESCALATE**, with a visible reasoning trace.
+- **What we're building:** an AI customs copilot for cross-border parcels. Senders get a proposed goods description and evidence-backed HS candidates before the parcel ships. Behind it, a team of autonomous agents screens each shipment and decides **CLEAR FAST / HOLD / ESCALATE**, with visible executed events and concise evidence-backed explanations.
 - **Why it wins:** it hits two build directions at once (**Autonomous & Adaptive AI** + **Deep Domain AI**), the problem is real and measurable, and the demo is visual (agents thinking live, parcels moving through lanes).
 - **How we're judged** `[FACT]`: problem framing · quality of build · depth of thinking · how effectively Codex was used. Every decision below is aimed at those four.
 - **Hard rule** `[FACT]`: *all building happens on the day; pre-built code or existing projects may not be submitted.* Keep app code commits timestamped after 10:00 today. This `Documentation/` folder is planning material only.
 - **Local-first:** no database. All data (tariff, rules, samples) lives as JSON files **in the repo**. The OpenAI API powers the intelligence, including OpenAI's **Decisions API** for the routing decision (§6.5). We deploy on **Vercel** straight from the repo (§6.1).
-- **Three deliverables** (§10), submitted via **Google Form**: 1) write-up ≤1500 chars, 2) public repo (done), 3) deployed prototype link (**Vercel**; see the flag in §10).
+- **Three proposed deliverables** (§10), based on the team brief; organizer submission form/fields still to be confirmed: 1) write-up ≤1500 chars, 2) public repo (done), 3) deployed prototype link (**Vercel**; see the flag in §10).
 
 ---
 
@@ -25,7 +27,7 @@
 | Item | Detail |
 |---|---|
 | Event | Sea x OpenAI Regional Codex Hackathon, Malaysia `[FACT]` |
-| Venue / date | Mandarin Oriental, Kuala Lumpur · 5 Dec 2026 `[FACT]` |
+| Venue / date | Kuala Lumpur Convention Centre · 5 Dec 2026 `[FACT: current Malaysia Luma; earlier Mandarin Oriental note superseded]` |
 | Team size | 3-4 members, in person all day (all members must be present or risk disqualification) `[FACT]` |
 | Build window | Hacking 10:00 → code freeze 17:00 (**7 hours**) `[FACT]` |
 | Judging | Round 1 at 17:15: teams present to judges **in rotation**. Round 2 at 19:30: **top five on stage**. Awards 20:40 `[FACT]` |
@@ -64,15 +66,15 @@
 
 ### 3.1 Name and one-liner
 - **Name:** Parcel.exe `[ASSUMPTION: matches repo name]`
-- **Tagline options:** "Every parcel, pre-cleared." · "Customs-ready before it ships." · "Stop shipping paperwork problems."
-- **One-liner:** *Parcel.exe is an AI customs copilot that fixes goods descriptions and HS codes at the moment of shipping, and a team of agents that decides which parcels clear fast and which get held, and why.*
+- **Tagline options:** "Resolve shipment questions before they become rework." · "Stop shipping paperwork problems." No claim of pre-clearance.
+- **One-liner:** *Parcel.exe helps operations teams and shippers resolve document and product-information exceptions, with cited evidence, bounded next actions and human review where required.*
 
 ### 3.2 The problem
-Cross-border parcels are held at customs less because of what's in the box and more because of what's *written about* the box.
-- Vague descriptions ("gift", "spare parts", "samples") are one of the most common causes of customs delay `[FACT: DHL, FedEx, ShipStation, §14]`.
-- Wrong HS codes mean wrong duty, delays, or rejection. DHL Malaysia notes a one-digit difference can swing a product from duty-free to a 10% tariff `[FACT, VERIFY exact wording before quoting]`. A DHL glossary page cites HS classification error rates of up to 30% `[FACT, VERIFY]`.
-- The sender usually learns about the problem **after** the parcel is stuck. Ops teams then triage holds by hand, with no clear signal on which ones are quick fixes vs. real risks.
-- Malaysia adds complexity: HS is 6 digits globally, Malaysia uses 8 digits (the last 2 from Customs, AHTN-aligned) and a 10-digit declarable tariff for import/export, with several tariff schedules in force `[FACT, §5.2]`.
+Incomplete or inconsistent information can cause customs queries and repeated correction work [OP-01]. We have no verified Malaysian denominator proving that documentation causes most holds, or a measured average cost per hold.
+- The operational problem is identifying the discrepancy, asking the responsible party for evidence and checking the revision. Inspections, payment and agency or transport conditions remain outside this intervention.
+- HS candidates depend on product facts and legal notes. Six-digit HS is shared internationally; Malaysian declarable extensions must be checked against the applicable national schedule [REG-02].
+- The DHL “up to 30%” classification-error statement has no inspected survey population/method. Do not use it as Malaysian prevalence. A one-digit tariff example is not a general duty rule.
+- Confirm discovery timing through user interviews; do not assert that senders usually learn only after arrival.
 
 ### 3.3 The solution (two surfaces, one brain)
 1. **Declaration Copilot (customer-facing).** Sender types or speaks plain language, or uploads a product photo/invoice. Parcel.exe returns:
@@ -81,13 +83,13 @@ Cross-border parcels are held at customs less because of what's in the box and m
    - **flags**: restricted/regulated goods, dangerous goods (lithium batteries), missing data, value that looks off
    - **only the follow-up questions that matter** (adaptive, max 2 rounds)
 2. **Control Tower (internal operations).** A swarm of agents screens each shipment and outputs a decision:
-   - **CLEAR FAST**: high confidence, no flags, auto-released with no human touch
+   - **CLEAR FAST**: no unresolved mandatory issue within the named supported checks; internal readiness only, never automatic customs release or airline acceptance
    - **HOLD**: fixable by the sender (e.g. missing battery declaration, permit number). Agent drafts the exact request to send
    - **ESCALATE**: human officer needed (low confidence, valuation anomaly, IP/counterfeit risk, prohibited goods). Agent hands over a one-screen case file with the precise question to resolve
-   Every decision carries an **explainable trace**: which agent said what, with what confidence.
+   Every decision carries executed tool/rule events, source evidence and a concise rationale. A generated explanation is not a record of actions that actually ran; confidence is unvalidated until evaluated.
 
 ### 3.4 Build-direction alignment
-- **Autonomous & Adaptive AI (primary):** agents act without constant oversight, adapt when information is missing (ask targeted questions, re-plan), calibrate confidence, and **know when to stop and hand to a human**. That last point is the "trusted to operate" part. We should make it visible in the demo.
+- **Autonomous & Adaptive AI (primary):** agents act without constant oversight, adapt when information is missing (ask targeted questions, re-plan), evaluate confidence on labeled cases, and **know when to stop and hand to a human**. That last point is the "trusted to operate" part. We should make it visible in the demo.
 - **Deep Domain AI (primary):** customs classification and compliance is domain-heavy work. Value comes from understanding HS rules, Malaysian specifics, restricted-goods logic, and how declarations are actually read by officers.
 - **AI-Native Products & Operations (secondary story):** the ops queue is *designed around* agents (humans handle exceptions), not a legacy queue with an AI button bolted on.
 
@@ -158,7 +160,7 @@ ESCALATE    if hs.confidence < 0.60 after clarification
             OR conflicting evidence (e.g. weight vs "documents")
             OR 2 clarification rounds exhausted
 ```
-Thresholds are `[ASSUMPTION]`. Hasan should sanity-check; Youssef keeps them in `lib/policy.ts` so they're one-line tweakable on stage.
+Thresholds are `[ASSUMPTION]`, not calibrated probabilities or regulatory rules. Youssef owns policy implementation. Before evaluation, define non-ready defaults for uncovered confidence/ratio ranges, missing evidence, errors and conflicting flags; freeze evaluated thresholds. Illustrative price bands may prompt a question but cannot establish customs value or fraud. See the research handoff for exact unresolved cases.
 
 ### 4.4 Output object shown on the "customs form" (UI centrepiece)
 Goods description · HS code (mono font, big) · confidence meter · country of origin · quantity · unit and total value · flags (chips) · decision stamp (animated) · "Why" (collapsible trace) · "Copy declaration" and "Download PDF" (P2).
@@ -171,10 +173,10 @@ Goods description · HS code (mono font, big) · confidence meter · country of 
 | **P0** | Control Tower queue with ~12 seeded shipments + statuses + decision drawer with trace | Both |
 | **P0** | Streaming agent trace (live "thinking" steps) | Youssef |
 | **P0** | Demo mode (cached responses) so the pitch can't die on Wi-Fi | Youssef |
-| **P0** | Deployed ChatGPT Site + public link | Youssef |
+| **P0** | Deployed Vercel prototype + public link, subject to organizer submission requirements | Youssef |
 | **P1** | Photo upload → vision extraction ("X-ray scan" animation) | Both |
 | **P1** | Adaptive clarification loop (agent asks, user answers, re-decides) | Youssef |
-| **P1** | KPI strip (cleared-without-touch %, avg hold time saved, escalations) | Yasith |
+| **P1** | KPI strip with actual evaluation counts, elapsed recheck time and review outcomes; no invented hold-time savings | Yasith |
 | **P2** | Globe with lanes (cobe) | Yasith |
 | **P2** | Multilingual input (Bahasa Malaysia / Chinese) | Youssef |
 | **P2** | PDF export of declaration | Yasith |
@@ -184,17 +186,13 @@ Goods description · HS code (mono font, big) · confidence meter · country of 
 
 ## 5. Domain knowledge bank (for everyone, owned by Hasan)
 
-### 5.1 HS basics `[FACT]`
-- The Harmonized System (HS), maintained by the World Customs Organization, is used by 200+ countries and economies; over 98% of merchandise in international trade is classified under it.
-- Structure: 21 sections → 97 chapters (2 digits) → 1,200+ headings (4 digits) → 5,000+ subheadings (6 digits). Countries extend beyond 6 digits for their own tariffs.
-- The 6-digit level is universal. Duties and national rules attach at 8-10 digits.
+**Research handoff:** verified candidate meanings, applicability, unresolved facts and sample outcomes are in [Research/03](Research/03-MALAYSIA-REGULATORY-CASE.md). Current user scope here is research: Hasan supplies reviewed evidence and truth-table recommendations; runtime JSON, schemas and policy code remain developer-owned. Do not ingest raw Claude/ChatGPT reports or expected-answer labels into runtime retrieval.
 
-### 5.2 Malaysia specifics `[FACT, VERIFY details with JKDM HS Explorer]`
-- Malaysia's declarable tariff codes run to 8 digits (first 6 = global HS, last 2 added by Royal Malaysian Customs/JKDM) and 10 digits in current declarable schedules. Within ASEAN trade, the **AHTN** classification is used.
-- Malaysia adopted a tariff schedule aligned with WCO **HS 2022** on 1 June 2022, and still maintains several tariff schedules (PDK 2022, 2017, 2012, AHTN 2012, 2007), but only PDK 2022 is the main duty schedule.
-- Example: `09012110` = roasted coffee, not decaffeinated.
-- Official lookup tools: **JKDM HS Explorer / tariff finder**. Customs HQ offers free classification help.
-- DHL Malaysia says RMCD uses more AI-driven audits in 2026, so the cost of getting classification wrong is rising `[FACT, one source, VERIFY]`.
+### 5.1 HS basics
+The common HS structure is six digits [S52]; product facts and legal notes determine the candidate. Do not imply that selecting the nearest row in a small list proves classification or that a confidence score is legal certainty. Exact global counts depend on edition and are unnecessary to the pitch.
+
+### 5.2 Malaysia specifics
+National tariff extensions and rates must be verified separately for the shipment date/regime. AHTN and Malaysian schedules are related but “Malaysia always uses eight digits” is an oversimplification. Verified historical kettle entries appear in S55; current amendments remain relevant [REG-10]. Research supplies only supported candidates; no guessed national extension or duty percentage. The previous coffee 8-digit example is on hold pending official national-line validation.
 
 ### 5.3 What makes a good goods description
 Customs and carriers consistently ask for the same things `[FACT]`:
@@ -207,11 +205,11 @@ Customs and carriers consistently ask for the same things `[FACT]`:
 |---|---|
 | gift | Two pairs of Bluetooth wireless earbuds, plastic, with charging case, new, brand X model Y, made in China |
 | spare parts | 5 pcs brake pads for passenger cars, ceramic composite, for retail sale, made in Germany |
-| samples | 3 x 30ml facial serum sample bottles, glass with dropper, non-commercial, made in Korea |
-| documents (8 kg) | *(flag: weight inconsistent with documents; ask what's inside)* |
+| samples | 3 x 30 ml facial serum sample bottles, glass with dropper, non-commercial, made in Korea |
+| documents (8 kg) | Ask what the papers contain and confirm carrier/service eligibility; weight alone is not contradictory. |
 
-### 5.4 Data files Hasan must produce (JSON, committed to `/data`)
-**Priority order.** Youssef consumes these as imported modules (see §6.1: no filesystem in production).
+### 5.4 Planned runtime data handoff (developer-owned JSON)
+**Priority order.** Hasan supplies reviewed research and candidate rows; Youssef owns converting approved rows into runtime JSON under the agreed contracts. This research audit does not implement `/data` files. Imports follow §6.1.
 
 1. **`data/hs-tariff.json`**: ~50-80 rows covering the demo goods and their confusable neighbours.
    `{ code6, my8?, chapter, title, plainEnglishDescription, includes[], excludes[], keywords[], notes }`
@@ -458,12 +456,12 @@ body { background: var(--color-bg); color: var(--color-text); font-family: var(-
 ### 7.5 Components and signature moments (the "wow" list)
 1. **Hero:** dark gradient + soft gold halo, serif headline, **cobe globe** with glowing lane arcs (P2; fall back to an animated gradient orb).
 2. **The Customs Form:** the Copilot output renders like a **premium paper declaration card** (slightly warm surface, hairline gold border, mono HS code). Fields **type in live** as agents finish. A **stamp** (CLEAR / HOLD / ESCALATE) slams in with a spring and subtle haptic-like screen shake.
-3. **Agent Beam:** four agent nodes in a row; **Animated Beam** lines pulse between them as data flows; each node shows a spinner → check + latency (e.g. "Classifier · 1.4s").
+3. **Agent Beam:** four agent nodes in a row; **Animated Beam** lines pulse between them as data flows; each node shows a spinner → check + latency (e.g. "Classifier · 1.4 s").
 4. **X-ray scan:** uploaded product photo gets a scanning line sweeping top → bottom, detected items boxed with gold corner brackets and labelled. Feels like real customs screening, and it photographs well for slides.
 5. **Confidence meter:** thin arc/bar with animated number ticker; colour shifts through thresholds.
 6. **Control Tower queue:** dense, clean table; row hover spotlight; status chips with glow; **live "arrival" animation** as parcels enter and get decided.
 7. **Decision drawer (vaul):** slides from right; vertical **trace timeline** with agent avatars; "Why" in plain language; "Draft message to sender" with copy button.
-8. **KPI strip:** number tickers with sparkline (cleared without touch, avg hold avoided, escalations). Numbers are **illustrative**, from our seeded set. Label them honestly.
+8. **KPI strip:** actual synthetic evaluation counts, unresolved checks and measured run/recheck time. Seeded queue status is illustrative context, not an avoided-hold benchmark.
 9. **Command palette (⌘K)** and **toasts** for polish.
 
 ### 7.6 Layout and screens
@@ -495,36 +493,36 @@ Original wordmark: `Parcel.exe` in Geist Mono with a gold dot. **No DHL, Shopee,
 
 | ID | Sender's raw input | Origin | Value | Expected HS (6) | What the agents do | Expected |
 |---|---|---|---|---|---|---|
-| **S1** ⭐ | "gift" · 1 box | CN | USD 120 | 8518.30 (earbuds) after clarification | Flags `VAGUE_DESCRIPTION`; asks "what's inside, quantity, brand?"; user answers "2 pairs Bluetooth earbuds" → rewrites description, classifies | **HOLD → CLEAR FAST** after answers |
-| **S2** | "spare parts" | CN | USD 860 | n/a (multiple chapters possible) | Can't classify; low confidence; two rounds of questions don't resolve | **ESCALATE** |
-| **S3** | "Men's cotton knitted T-shirts, 20 pcs" | VN | USD 140 | 6109.10 | Clean case, high confidence | **CLEAR FAST** |
-| **S4** ⭐ | "Power bank 20000mAh" | CN | USD 35 | 8507.60 | HS fine, but `LITHIUM_BATTERY` flag (dangerous goods handling); needs Wh rating + DG declaration | **HOLD** (sender fixable) |
-| **S5** | "Vitamin C gummies 120 pcs" | US | USD 45 | 2106.90 (ambiguous) | `HEALTH_PRODUCT` flag; registration/notification proof likely needed `[VERIFY]` | **ESCALATE** |
-| **S6** | "Korean skincare serum 30ml x 12" | KR | USD 300 | 3304.99 | `COSMETIC` flag; notification number required `[VERIFY]` | **HOLD** |
-| **S7** | "Roasted coffee beans 1kg x 10" | ET | USD 120 | 0901.21 (MY 09012110 per public example) | Clean; label reminder | **CLEAR FAST** |
-| **S8** ⭐ | "Laptop 14 inch" · qty 1 | CN | **USD 20** | 8471.30 | `VALUATION_ANOMALY` (declared ≪ band) | **ESCALATE** |
-| **S9** | "Leather handbag with luxury-brand logo" | CN | USD 40 | 4202.21 | `IPR_RISK` (value + logo signal) | **ESCALATE** |
-| **S10** | "Running shoes, textile upper, rubber sole, 2 pairs" | VN | USD 160 | 6404.11 | Clean | **CLEAR FAST** |
-| **S11** | "Ceramic mug set, 6 pcs" | JP | USD 60 | 6912.00 | Clean | **CLEAR FAST** |
-| **S12** ⭐ | "Documents" · weight 8.2 kg | SG | USD 0 | n/a | `WEIGHT_MISMATCH`: "documents" vs 8 kg; agent asks what's inside | **ESCALATE** |
-| **S13** | "Prescription medicines" (unspecified) | IN | USD 90 | 3004.90 | `CONTROLLED_GOODS`, hard stop, permit/authority approval required `[VERIFY]` | **HOLD** / hard-stop |
+| **S1** ⭐ | "gift" → 2 pairs Bluetooth earbuds | CN | USD 120 | 8518.30 candidate | Confirm model/purpose, communications approval and battery transport evidence | **HOLD → recheck**; naming goods alone cannot establish readiness |
+| **S2** | "spare parts" | CN | USD 860 | unresolved | Ask exact component, material and use; refuse forced nearest-code selection | **ESCALATE** if unresolved |
+| **S3** | "Men's cotton knitted T-shirts, 20 pcs" | VN | USD 140 | 6109.10 candidate | Define clean fixture as new, 100% cotton, ordinary knitted T-shirts; confirm construction/composition | **Scoped pass** only for supported checks |
+| **S4** ⭐ | "Power bank 20000 mAh" | CN | USD 35 | 8507.60 if lithium-ion | Confirm rated Wh/nominal V, condition and commercial cargo route; UN3480/PI965 requirements | **HOLD / DG review**; Wh alone insufficient |
+| **S5** | "Vitamin C gummies 120 pcs" | US | USD 45 | unresolved: 1704/2106 candidates | Ask formula/dose/claims and whether 120 gummies or retail packs; conventional gummy forms may be food | **HOLD / category review**, no automatic supplement-registration rule |
+| **S6** | "Korean skincare serum 30 ml x 12" | KR | USD 300 | 3304.99 if nonmedicinal skincare | Confirm product/category, notification validity and authorized holder/importer where applicable | **HOLD**, specialist review for category/ingredient uncertainty |
+| **S7** | "Roasted coffee beans 1 kg x 10" | ET | USD 120 | 0901.21 nondecaf /0901.22 decaf | Confirm formulation, destination territory, food/MAQIS entry evidence; national extension unresolved | **HOLD** while mandatory facts/evidence unresolved |
+| **S8** ⭐ | "Laptop 14 inch" · qty 1 | CN | **USD 20** | 8471.30 if technical conditions met | Ask condition/transaction evidence, model, radio approval and battery facts; price is not proof of fraud | **CLARIFY / ESCALATE** under stated review policy |
+| **S9** | "Leather handbag with luxury-brand logo" | CN | USD 40 | 4202.21 if outer surface matches | Ask provenance, material/species, purpose and quantity; logo/price cannot prove counterfeit | **CLARIFY / ESCALATE**, no automatic legal accusation |
+| **S10** | "Running shoes, textile upper, rubber sole, 2 pairs" | VN | USD 160 | 6404.11 candidate /6404.19 alternative | Confirm actual materials and running/training design; define new ordinary shoes precisely | **Scoped pass** for supported checks |
+| **S11** | "Ceramic mug set, 6 pcs" | JP | USD 60 | 6911.10 porcelain/china /6912.00 other ceramic | Clarify material and food-contact purpose; applicable lead/cadmium evidence and current rules | **HOLD**, blanket clean outcome rejected |
+| **S12** ⭐ | "Documents" · weight 8.2 kg | SG | USD 0 | unresolved | Ask actual contents and carrier-service eligibility; weight alone is not contradictory | **CLARIFY**, escalate only for evidence/policy reason |
+| **S13** | "Prescription medicines" unspecified | IN | USD 90 | unresolved; no default 3004.90 | Exact ingredient, dose, purpose, registration/import route; postal and baggage exceptions differ | **HOLD progression + specialist review** |
 
 ⭐ = **hero samples** for the live pitch (S1, S4, S8, S12 show: adaptive loop, dangerous goods, valuation anomaly, human hand-off).
-Mix of outcomes in the queue should look realistic: roughly half CLEAR FAST, a third HOLD, the rest ESCALATE.
+Seed outcomes from the independently adjudicated evidence. Do not manufacture a desired ratio of CLEAR FAST/HOLD/ESCALATE.
 
 **Optional P2 wow:** one sample typed in **Bahasa Malaysia** or **Chinese** (e.g. "baju t-shirt kapas lelaki 20 helai") to show multilingual handling for a SEA audience.
 
 ### 8.1 Demo script (6 minutes, adjust with Yap)
 | Time | Beat | On screen |
 |---|---|---|
-| 0:00-0:45 | **Problem.** A parcel stuck for days over the word "gift". Cost of that for seller, platform, buyer | Slide: 1 stat + 1 picture |
+| 0:00-0:45 | **Problem.** A coordinator resolving ambiguous shipment information; no invented duration or cost | Slide: 1 stat + 1 picture |
 | 0:45-1:15 | **Solution** in one sentence + two surfaces | Slide |
-| 1:15-3:15 | **Live demo A: Copilot.** Type "gift" → beam runs → asks question → answer → description + HS 8518.30 + CLEAR stamp. Then the power bank (battery flag) | /copilot |
-| 3:15-4:30 | **Live demo B: Control Tower.** Queue, mix of decisions. Open S8 (laptop USD 20) → trace → "agents refused to auto-clear; here's why". Open S12 | /tower |
+| 1:15-3:15 | **Live demo A: Copilot.** Type "gift" → clarify product → candidate HS and unresolved approval checks → new input changes next action. Then show the power-bank cargo boundary; no unsupported CLEAR stamp | /copilot |
+| 3:15-4:30 | **Live demo B: Control Tower.** Queue with adjudicated outcomes. S8 requests transaction/condition evidence; show legitimate low-price explanation or S12 negative control | /tower |
 | 4:30-5:15 | **Why we trust it:** deterministic guardrails, confidence thresholds, human hand-off. How **Codex** built it (show commit history + Codex log) | Slide |
 | 5:15-6:00 | **Impact + what's next:** real tariff data, carrier integration, officer feedback loop. Ask | Slide |
 
-**Fallbacks:** if API/Wi-Fi fails → toggle **demo mode** (`?demo=1`) and continue unchanged. Keep a **60-second screen recording** of the happy path as a last resort.
+**Fallbacks:** if API/Wi-Fi fails, announce and visibly label **Recorded replay** before toggling `?demo=1`; show sample/run identity. Changed input must not silently receive an unrelated cached result. Keep a permitted 60-second recording; never count replay latency as live model performance.
 
 ---
 
@@ -543,29 +541,28 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 
 | # | Item | Status | Owner |
 |---|---|---|---|
-| 1 | **Project write-up, max 1,500 characters** (problem, solution, build direction, how we used Codex) | Draft below | Yap finalizes at ~16:30 |
+| 1 | **Project write-up** (working target1,500 characters; organizer limit unverified) | Draft below; confirm exact fields/limit | Yap |
 | 2 | **Public repo link** | ✅ Done: https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe (confirm it's **public**) | Youssef |
 | 3 | **Deployed prototype** (public **Vercel** link; see the ChatGPT Sites flag in §6.1) | ⬜ | Youssef |
-| 4 | Submission via **Google Form** | ✅ known; Yap to open it early and note every field | Yap |
+| 4 | Submission mechanism and exact form | ⬜ Team expects Google Form; inspected public form is for applications, so confirm organizer submission instructions | Yap |
 | 5 | Pitch deck + demo rehearsed ×3 | ⬜ | Yap |
 
-### 10.1 Write-up draft (limit 1,500 chars including spaces; this draft is ~1,270 without the bold markers; **recount after every edit**)
+### 10.1 Write-up draft
+Working draft: **932 characters including paragraph breaks**; organizer limit and submission fields still require the event-day brief. Recount after editing. Proposed work remains proposed until demonstrated.
 
-> **Problem.** Cross-border parcels get held at customs mostly because of bad paperwork: vague goods descriptions ("gift", "spare parts") and wrong HS codes. Senders find out after the parcel is stuck, and ops teams triage holds by hand.
+> Problem. Incomplete or inconsistent shipment information can cause queries and repeated correction work. Parcel.exe focuses on the coordinator-to-shipper resolution loop.
 >
-> **Solution.** Parcel.exe is an AI customs copilot with two sides. For senders, it turns plain language or a product photo into a customs-ready description, an HS code with a confidence score, and flags for restricted goods or missing data, asking only the follow-ups that matter. Behind it, a team of autonomous agents (Classifier, Compliance, Valuation, Router) screens every shipment and decides CLEAR FAST, HOLD or ESCALATE, with an explainable trace. Deterministic guardrails stop the model from auto-clearing risky parcels, and low-confidence cases go to an officer with the exact question to resolve.
+> Proposed solution. The prototype presents document and product evidence, proposes HS candidates within supported coverage, asks targeted questions and rechecks revisions. Bounded agent actions and deterministic checks support internal triage; unresolved approvals and specialist decisions remain with people. Internal readiness is not customs release. Recorded replay, synthetic data and illustrative heuristics are labelled.
 >
-> **Build direction.** Autonomous & Adaptive AI (agents that act, adapt to missing information and know when to hand off) and Deep Domain AI (customs classification and compliance).
+> Build direction. Autonomous & Adaptive AI and Deep Domain AI.
 >
-> **How we used Codex.** Codex built the app during the event: project scaffold, typed API routes, the agent pipeline, UI components, policy tests, and the deployment setup. Product reasoning runs on the OpenAI API, using structured outputs, tool calls and the Decisions API for routing.
-
-*(Update the Codex paragraph with specifics at the end of the day. Keep it truthful.)*
+> Codex use and results. Replace this paragraph after actual development with the implemented capabilities, observed tests, failures and concrete Codex contribution. No accuracy, time saving, deployment or completed-build claim is established by the preparation documents.
 
 ---
 
 ## 11. Pitch kit (Yap)
 
-**Narrative spine:** *Customs doesn't hold parcels because of the goods. It holds them because of the words. We fix the words before the parcel moves, and we let agents decide the rest, with receipts.*
+**Narrative spine:** *When shipment information disagrees, someone must establish the facts, request the right correction and check again. We help coordinate that loop with evidence and controlled decisions. People still own commercial facts and specialist approvals.*
 
 **Judging-criteria map**
 
@@ -573,19 +570,19 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 |---|---|
 | **Problem framing** | Concrete, sourced pain: vague descriptions + wrong HS codes → holds, wrong duty, rejection. SEA cross-border e-commerce context |
 | **Quality of build** | Polished UI, live streaming agents, real API, deployed link, demo-mode resilience |
-| **Depth of thinking** | LLM proposes / rules dispose; confidence calibration; escalation design; grounding against a tariff list; adaptive clarification; honest scope limits |
+| **Depth of thinking** | LLM proposes / rules dispose; planned confidence evaluation; escalation design; grounding against a tariff list; adaptive clarification; honest scope limits |
 | **Use of Codex** | AGENTS.md, commit history, Codex-Log, parallel sessions, deploy setup by Codex |
 
 **Likely judge questions (Hasan + Yap to prepare answers)**
 1. *How accurate is the HS classification?* → Be honest: curated mini-tariff for the demo; confidence + escalation exist **because** accuracy isn't 100%. Show a sample where it refuses.
 2. *What if the model is wrong and a parcel clears wrongly?* → Hard-stop rules, thresholds, audit trace, human-in-the-loop for anything uncertain.
-3. *Why would carriers/platforms adopt this?* → Fewer holds, fewer support tickets, faster delivery, a decision API they can call at label-creation time.
+3. *Why would carriers/platforms adopt this?* → Hypothesis: less active correction effort and fewer repeated requests. Validate paired handling time, correction rounds, false readiness and adoption in a pilot; hold/delivery effects are not established.
 4. *Data privacy / compliance?* → Declarations contain business data; in production, PII minimization, regional hosting, audit logs. (Vercel region and data handling would be configured per customer.)
 5. *How is this different from an HS-code lookup?* → Lookup finds a code. We fix the description, check restrictions and value, decide routing, and explain it, end to end.
 6. *What would you build next?* → Real tariff + duty data, rulings database, officer feedback loop, carrier/platform integration, multilingual declarations.
 7. *How did you use Codex?* → §9.
 
-**Stats to source (Hasan):** share of holds due to documentation; avg hold duration; SEA cross-border parcel volumes; cost per held parcel. **Only quote numbers with a source on the slide.**
+**Stats (Hasan):** use the verified context numbers in [Research/02](Research/02-PROBLEM-EVIDENCE.md). Malaysia-wide documentation-hold share, avoidable duration and cost per hold remain unverified. Every slide claim needs a matching period, denominator and primary source; trade value is not TAM.
 
 ---
 
@@ -595,13 +592,13 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 |---|---|---|---|---|
 | **G1** | Secret API key (only an identifier was shared) and which models the key covers | Blocks all real agent calls | Youssef | ⬜ list models + test Decisions API first |
 | **G2** | ~~Which account deploys~~ → **Vercel**, Youssef's account. Does the submission form require a ChatGPT Sites link? | Deliverable #3 | Yap | ⚠️ check the form |
-| **G3** | ~~Submission mechanism~~ → **Google Form** | n/a | Yap | ✅ closed (open the form early, list fields) |
+| **G3** | Submission mechanism, fields and length limit | Submission acceptance | Yap | ⬜ Team-reported Google Form; final organizer submission instructions not verified |
 | **G4** | 6+2 pitch format and Round 1 rotation | Pitch | Yap | ➡️ Yap owns |
 | **G5** | ~~Destination = Malaysia~~ General logistics and customs, Malaysia as the worked example | Scope | Team | ✅ closed |
-| **G6** | HS rows, restrictions, price bands: validated data | Credibility | Hasan | ⬜ §5.4 |
-| **G7** | Decisions API exact request shape, availability, limits on our key | Router agent | Youssef | ⬜ test first, log in §15 |
+| **G6** | Demo-specific classification and regulatory evidence | Credibility | Hasan → Youssef | Research matrix available; national extensions/current permit applicability and selected-case adjudication remain explicit gaps. Illustrative bands are not valuation law |
+| **G7** | Decisions API team-key access, installed client and limits | Router agent | Youssef | Official endpoint/GA/reference verified [S84–S86]; actual key entitlement and call untested |
 | **G8** | Vision input payload size on Vercel functions (body size limit) | P1 feature | Youssef | ⬜ test early; downscale images client-side |
-| **G9** | Sourced hold-impact stats | Pitch credibility | Hasan | ⬜ |
+| **G9** | Sourced hold-impact stats | Pitch credibility | Hasan | Research complete for current sources: no defensible national documentation-hold prevalence or product delay savings; use OP/MKT ledger and measure active effort |
 | **G10** | Vercel deployment protection off for production | Judges must open the link | Youssef | ⬜ |
 | **G11** | Do we show duty/tax at all? | Scope + risk of wrong numbers | Team | Proposed: **no**, only an illustrative band if time |
 | **G12** | Final names/logos (no third-party brands) | Legal hygiene | Yasith | ⬜ |
@@ -610,13 +607,16 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 
 ## 13. Timeline for today (KL time)
 
+Execution schedule below is a team plan. User allowance is approximately 1 h planning +30 min lunch within 7 h, leaving 330 min for build, evaluation and pitch preparation; do not present all 7 h as coding time.
+
 | Time | Milestone |
 |---|---|
-| **10:00-10:45** | Hacking started at 10:00. Lock scope (this doc), create `AGENTS.md`, scaffold Next.js with Codex, connect repo to Vercel. Hasan starts data. Yasith starts tokens. |
-| **10:45-11:30** | Youssef: schemas + `/api/shipments` + mock `/api/classify` (contract published). Yasith: design system + app shell + landing. |
+| **10:00-11:00** | Planning allowance: lock scope, source boundaries, ownership, contracts and demo story. Research/fixture preparation follows event permission. |
+| **11:00-11:30** | Youssef: scaffold/deploy setup, schemas and mock endpoints. Yasith builds against agreed fixtures. Hasan hands over selected research rows. |
 | **11:30-12:30** | Youssef: first real agent (Classifier) + OpenAI wiring. Yasith: Copilot screen on mock data. **Hasan: `hs-tariff.json` + `samples.json` v1.** **First Vercel production deploy (any version).** |
 | **12:30-13:00** | Integrate. Fix deploy surprises. |
-| **13:00-14:00** | *Working lunch while coding.* Compliance + Valuation + Router + policy. Control Tower queue UI. Hasan: restrictions + price bands. |
+| **13:00-13:30** | Lunch allocation. |
+| **13:30-14:00** | Build: Compliance/Valuation/Router and policy; Control Tower integration; resolve selected research questions. |
 | **14:00-15:00** | Streaming trace UI, decision drawer, adaptive questions. Demo cache recording. |
 | **15:00-16:00** | Polish pass, X-ray photo scan (P1), KPI strip, globe if time. **Yap: deck v1 with real screenshots by 15:30.** |
 | **16:00** | **Feature freeze.** Bugfixes + rehearsal only. |
@@ -626,10 +626,12 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 
 ---
 
-## 14. Sources (public, `[FACT]` items above)
+## 14. Sources
+
+Canonical claim status and direct primary references: [Research/SOURCES.md](Research/SOURCES.md). URLs below are retained discovery leads; they do not make every statement above a verified fact. Malaysia event rules come from Malaysia's listing and organizer brief, not an assumed identical Vietnam format. Decisions API technical authority is [official guide](https://developers.openai.com/api/docs/guides/decisions), [GA announcement](https://openai.com/index/decisions-api/) and [TypeScript reference](https://developers.openai.com/api/reference/typescript/resources/decisions).
 
 - Sea x OpenAI Regional Codex Hackathon (Malaysia): https://luma.com/rugks7th
-- Hackathon rules/prizes/judging (Vietnam edition, same format): https://codexhackathon.sea.com/
+- Historical Vietnam event lead (not authority for Malaysian submission rules): https://codexhackathon.sea.com/
 - WCO, What is the Harmonized System: https://www.wcoomd.org/en/topics/nomenclature/overview/what-is-the-harmonized-system
 - EU Access2Markets, HS structure: https://trade.ec.europa.eu/access-to-markets/pl/content/harmonised-system-0
 - trade.gov, HS codes overview: https://www.trade.gov/feature-article/overview-harmonized-system-codes
@@ -643,9 +645,9 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 - ShipStation, customs delays (descriptions, HS codes): https://www.shipstation.com/blog/customs-delays-holiday-shipping/
 - DHL, customs clearance delays: https://www.dhl.com/discover/en-ro/ship-with-dhl/import-with-dhl/customs-clearance-and-restrictions
 - DHL LOT glossary (HS error-rate claim, VERIFY): https://lot.dhl.com/glossary/hs-code/
-- OpenAI Decisions API, overview/tutorial (public beta, `/v1/decisions`, choices/score, image input): https://www.analyticsvidhya.com/blog/2026/10/openai-decisions-api/
-- OpenAI Decisions API tutorial: https://www.datacamp.com/tutorial/open-ai-decisions-api-tutorial
-- Decisions API caveats (thin docs, VERIFY): https://www.eesel.ai/blog/openai-decisions-api
+- Historical secondary Decisions tutorial (beta characterization superseded by official GA announcement): https://www.analyticsvidhya.com/blog/2026/10/openai-decisions-api/
+- Historical secondary Decisions tutorial; official reference takes precedence: https://www.datacamp.com/tutorial/open-ai-decisions-api-tutorial
+- Historical secondary Decisions caveats (thin-docs statement superseded): https://www.eesel.ai/blog/openai-decisions-api
 - OpenAI, ChatGPT Sites help (not used; kept for the submission flag): https://help.openai.com/en/articles/20001339-creating-and-managing-chatgpt-sites
 
 ---
@@ -658,11 +660,11 @@ Add one line per decision: `date time · decision · by whom · why`.
 |---|---|---|---|
 | 5 Dec, 10:30 | Domain = logistics customs compliance; Copilot + Control Tower; directions = Autonomous & Adaptive + Deep Domain | Team (prior) | Real pain, demo-able, hits two directions |
 | 5 Dec, 10:40 | **Host on Vercel** (Next.js), not ChatGPT Sites; all data stays in the repo as JSON; no database | Youssef | Simpler, native host; local-only data |
-| 5 Dec, 10:40 | Router uses **OpenAI's Decisions API** (closed choices) with a Responses-API fallback | Youssef | Fast, predictable routing; beta risk covered by fallback |
+| 5 Dec, 10:40 | Router uses **OpenAI's Decisions API** (closed choices) with a Responses-API fallback | Youssef | Original decision retained; later research verifies GA, while team access/performance remain untested |
 | 5 Dec, 10:40 | Scope = general logistics and customs; Malaysia as the worked example; Hasan's data verified before demo | Team | Keeps the story broad, the demo concrete |
-| 5 Dec, 10:40 | Submission via Google Form; pitch handled by Yap | Team | Ownership clear |
+| 5 Dec, 10:40 | Team reported Google Form submission; pitch handled by Yap | Team | Ownership retained; organizer submission form/fields still need confirmation |
 | 5 Dec, 10:30 | LLM proposes / rules dispose; thresholds in `policy.ts` | Youssef | Trust story for "autonomous" |
-|  |  |  |  |
+| 5 Dec, research audit | Added primary-source evidence ledger, financial corrections and sample cautions; developer contracts unchanged | Hasan research via Codex | Current user request: research in both repositories; future commits only to this team repository |
 
 ## 16. How to contribute to this doc
 - Edit directly; keep sections intact. Use the legend tags honestly.
