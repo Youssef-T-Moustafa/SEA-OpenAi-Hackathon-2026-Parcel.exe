@@ -616,7 +616,7 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 | **G11** | Do we show duty/tax at all? | Scope + risk of wrong numbers | Team | Proposed: **no**, only an illustrative band if time |
 | **G12** | Final names/logos (no third-party brands) | Legal hygiene | Yasith | ⬜ |
 | **G13** | ~~Showcase material~~ → synthetic, watermarked document bundles for S1–S13 in `public/samples/` (invoice, packing list, label). Photos dropped: not part of a customs submission | Demo input | Youssef | ✅ |
-| **G15** | Unit economics: hold cost per parcel (sourced) to set against our measured ~$0.0013/shipment (scanned docs) / ~$0.0005 (structured data) | Pitch: "is it worth it at 1M/month?" | Hasan | ⬜ |
+| **G15** | Unit economics: carrier-specific avoidable charges versus recorded token cost | Pitch: "is it worth it at 1M/month?" | Hasan | Research 02 impact analysis delivered: verified OpenAI rates and DHL 2026 tariff; includes recorded clarifications, cache-write sensitivity, volume examples and offline reproduction. At 10k cases: token scenarios RM59.35 / RM68.88; two qualifying 5kg charged storage-days cover tokens only. Customer savings, human time and full billing remain unmeasured. |
 | **G14** | Record `data/demo-cache.json` with real model runs once the key works (`npm run record-demo`) | Demo insurance | Youssef | ⬜ needs key |
 
 ---
@@ -642,6 +642,8 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 ## 14. Sources (public, `[FACT]` items above)
 
 - Published research and inspected locations: [Research/SOURCES.md](Research/SOURCES.md).
+- Impact rates: https://developers.openai.com/api/docs/models/gpt-6-luna ; https://developers.openai.com/api/docs/guides/decisions ; https://developers.openai.com/api/docs/guides/prompt-caching
+- Carrier fee benchmark (2026, pp13/22): https://mydhl.express.dhl/content/dam/downloads/my/en/rate-guide/service_and_rate_guide_my_en_2026.pdf.coredownload.pdf ; reference FX: https://data.bnm.gov.my/dashboards/exchange-rates
 - RMCD monthly-service tables, 2024: https://www.customs.gov.my/images/01-utama/statistik/sspo24-new.pdf ; 2025: https://www.customs.gov.my/images/01-utama/statistik/Statistik-PO-2025-Disember-2025.pdf ; Jan–Oct 2026: https://www.customs.gov.my/images/01-utama/statistik/2026/Oktober_2026_Statistik.pdf
 - MCMC quarterly parcel releases (current linked edition Q2 2026): https://www.mcmc.gov.my/en/resources/statistics/postal-courier-pocket-book-of-statistics ; 2024 annual parcel table, printed p 269: https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-IPR-2024_V-241025-2.pdf#page=271
 - RMCD Annual Report 2025, electronic K1/K2 p 224: https://www.customs.gov.my/images/penerbitan/laporan-tahunan-JKDM-2025.pdf#page=226
@@ -686,11 +688,13 @@ Add one line per decision: `date time · decision · by whom · why`.
 | 5 Dec, 10:30 | LLM proposes / rules dispose; thresholds in `policy.ts` | Youssef | Trust story for "autonomous" |
 | 5 Dec, 11:00 | Backend v1 done (TS route handlers on Vercel). Decisions API shape confirmed from the official `openai` SDK types (`client.decisions.create`, `gpt-6-luna`, choice/predicate questions); Responses-API fallback in place. Model only makes decisions **stricter**, never laxer | Youssef | SDK is authoritative over blog posts; trust story |
 | 5 Dec, 11:40 | Input is the shipper's **documents** (`/api/ingest`, Documents agent: one vision call + deterministic cross-document checks + shipper-HS vs our-HS check). No product photos | Youssef | That's what actually flows between shipper and customs |
-| 5 Dec, 11:50 | Cost guard: Explainer on Luna (not Sol), no model call for CLEAR_FAST; per-run cost in metrics. Measured **~$0.0013/shipment from scanned documents, ~$0.0005 from structured data → ~$1.3k / ~$0.5k per 1M shipments/month** at list prices [VERIFY] | Youssef | Must cost far less than the holds it prevents |
+| 5 Dec, 11:50 | Cost guard: Explainer on Luna (not Sol), no model call for CLEAR_FAST; per-run cost in metrics. Earlier ~$0.0013 document / ~$0.0005 structured figures are superseded for research claims by Research 02's dated token-cost audit: document + recorded follow-ups **$0.00141618 ordinary-input scenario / $0.00164384 all-30m-cache-write sensitivity per initial case**. Not reconciled billed spend. | Youssef; research accounting clarification 5 Dec | Include follow-ups and disclose missing billing metadata; freight is not an avoidable saving |
 | 5 Dec, 11:00 | **Full trace + efficiency metrics are mandatory in the UI** (model, API, latency, tokens per call; guardrail checklist; parallel-time saved) | Youssef | Judges must see how the models worked, not just the answer |
 | 5 Dec, 12:15 | ~~UI v1 "Paper" workbench~~ (superseded below) | Youssef | |
 | 5 Dec, 13:00 | **UI v2 = operations console** (replaces v1 and the dark §7 palette). The engine runs on its own: shipments arrive **by AWB**, documents are ingested and screened in parallel, and the console monitors the flow: KPIs, pipeline stages, shipment table, live agent activity, event stream, stuck/error detection. Shipment detail opens in a side panel; trace, messages and documents are collapsed by default. **Work log** tab = measured work only (per-shipment collapsible traces, consumption by model, cost × volume projection), **no savings assumptions**. IBM Plex Sans/Mono, neutral light, dark top bar, no carrier branding. Replay mode (recorded real runs) vs Live models toggle. AWBs are printed on the synthetic documents and extracted by the Documents agent | Youssef | Demo is minutes long: show the engine working and what's stuck, not paperwork |
 |  |  |  |  |
+
+**5 Dec, impact research:** Hasan authorized verified public fees and conditional savings. Research 02 now supplies the worked economics and pitch wording; `node Documentation/Research/impact-analysis.mjs` reproduces them offline. Known meter gaps are in SOURCES. National volume is scale context, not eligible customer volume. `savedMs` is agent-span overlap, not staff hours or measured serial speedup. Work log remains measured work only; these assumptions belong in explicitly labelled research scenarios. This clarifies research claims without changing §6 contracts or team scope.
 
 ## 16. How to contribute to this doc
 - Edit directly; keep sections intact. Use the legend tags honestly.

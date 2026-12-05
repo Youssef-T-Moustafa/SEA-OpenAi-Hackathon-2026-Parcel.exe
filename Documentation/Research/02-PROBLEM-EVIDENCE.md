@@ -1,7 +1,95 @@
 # Verified numbers, pitch evidence and calculations
-Checked 5 December 2026. Working file 1 of 2; [Malaysia and cross-border rules](03-MALAYSIA-REGULATORY-CASE.md) is file 2. Each external fact below has an inspected primary source. Formulas have checked arithmetic and explicit definitions; their outputs depend on supplied inputs. No measured savings or prototype results are established here. Product scope belongs to the team.
+Checked 5 December 2026. Working file 1 of 2; [Malaysia and cross-border rules](03-MALAYSIA-REGULATORY-CASE.md) is file 2. Each external fact below has an inspected primary source. Formulas have checked arithmetic and explicit definitions; their outputs depend on supplied inputs. The impact section audits recorded synthetic-case telemetry, not live execution, billed spend or measured customer savings. Product scope belongs to the team.
 
 For volumes, start with [reported monthly inbound/outbound counts](#reported-monthly-counts), then [yearly/YTD totals and averages](#yearly--year-to-date-totals-and-monthly-averages-same-monthly-series). [Physical parcel figures](#physical-courier-packagesparcels-20242026) are a separate series.
+
+For economics and the pitch, start with [impact analysis](#impact-analysis-api-cost-versus-avoidable-charges). Reproduce its numbers offline with `node Documentation/Research/impact-analysis.mjs` from the repository root; no credentials, dependencies or paid calls are needed. The script outputs JSON and rejects a changed recording rather than silently reusing an old audit.
+
+## Impact analysis: API cost versus avoidable charges
+
+**Result:** under the explicit pricing scenarios below, processing 10,000 cases with the recorded document/follow-up mix costs **RM59.35 or RM68.88 in metered model tokens**. Preventing ten qualifying 5kg storage-days at DHL's published 2026 rate would avoid **RM575**, leaving **RM515.65 or RM506.12 before other incremental costs**. This is conditional arithmetic, not an observed saving, forecast or complete operating budget. Freight and correctly payable duties/taxes remain payable; their full value cannot be subtracted from API cost and called savings.
+
+### 1. Verified rates and recorded usage
+
+OpenAI's inspected rates [S140–S142], USD per million tokens:
+
+| GPT-6 Luna API | Ordinary input | Cache reads | 30-minute cache writes | Output |
+|---|---:|---:|---:|---:|
+| Responses | 0.10 | 0.01 | 0.125 | 0.50 |
+| Decisions | 0.10 | 0.01 | 0.125 | 0 |
+
+These are Standard, short-context rates without regional premiums. Cache writes replace the ordinary-input rate for those tokens; they are not added on top. Longer retention, other tiers/regions/models and long contexts require their applicable rates. Reasoning is already included in output tokens. All captured calls use Luna; no Sol usage was recorded.
+
+The audited `data/demo-cache.json` contains 28 saved runs, 133 logical calls and no **recorded** failed calls or missing token objects. It is a latest-per-key snapshot of synthetic document-image and structured-text cases, not a production sample or complete billing ledger. Root and independent agent recalculations agree. No paid rerun was performed.
+
+| Recorded cohort | Initial cases / saved runs | Calls | Token USD per initial case: A | Token USD per initial case: B |
+|---|---:|---:|---:|---:|
+| Document first pass | 13 / 13 | 69 | 0.001357146154 | 0.001576884615 |
+| Structured-text first pass | 13 / 13 | 56 | 0.000465253846 | 0.000518355769 |
+| **Documents plus two recorded clarification rounds** | **13 / 15** | **77** | **0.001416184615** | **0.001643836538** |
+
+**A:** treat non-cache-read input as ordinary input. **B:** sensitivity calculation treating all recorded input on both APIs as 30-minute cache writes. These are two explicit scenarios, **not a confidence interval, observed cache-write mix or bounds on the full bill**. Cache-read counts are zero; write counts were discarded by the current meter. Actual write retention, service tier and provider request IDs are not preserved. SDK retries and some failed/parse-error usage can escape the meter. Taxes, discounts, credits, billing FX and any unrecorded usage require invoice reconciliation.
+
+The selected document cohort totals **118,379 input tokens** (107,762 Responses; 10,617 Decisions), **13,145 output tokens** and **US$0.0184104 under A / US$0.021369875 under B**. Divide by 13 initial cases, not 15 runs. Two follow-ups cost another US$0.0007675 under A in total. Their inclusion does not prove all cases reached resolution or that 2/13 is a real-world follow-up rate. Never add the structured-text cohort to the document cohort as though both paths run for every shipment.
+
+The first-pass document cohort averages **13.371 seconds** of recorded processing; structured text **8.062 seconds**. Adding recorded follow-up processing per initial document case gives **14.287 seconds**, range **11.547–19.794 seconds**. This excludes shipper waiting and staff effort. The app's overlapping-agent `savedMs` is neither a measured serial speedup nor human time saved: some timed spans include waiting for another agent. Do not use it in an hours-saved claim.
+
+### 2. Verified avoidable-charge benchmark
+
+DHL's **Malaysia 2026** guide [S143], pp13 and22, lists bonded storage at **RM50 per shipment per day + RM1.50 per kg per day**, both after three working days. Its description starts charging three working days after freight arrival when customs cannot release the shipment, billed to the duty/tax payer. Published prices exclude Service Tax. This is a carrier/service-specific tariff, not Malaysia's average hold cost. The current HTML already advertises 2027 terms; those are excluded here.
+
+| Illustrative carrier-assessed storage weight | One chargeable day | Two chargeable days |
+|---|---:|---:|
+| 5 kg | RM57.50 | RM115.00 |
+| 20 kg | RM80.00 | RM160.00 |
+| 100 kg | RM200.00 | RM400.00 |
+
+Weights and prevented days above are **example inputs**, not observed averages. Determine assessed weight, day counting, grace period and negotiated charges from the applicable carrier quote/invoice; the storage row alone does not establish a gross-versus-volumetric-weight rule. If baseline and assisted stays both remain inside the applicable free period, storage saving is **RM0**. Inspections, unavailable permits, unpaid taxes and unrelated delays may remain even when documents are corrected. A flag is not a prevented charge.
+
+The same guide lists **RM400 per shipment for the post-clearance modification service** (requested amendments supported by documents). Count a prevented qualifying shipment charge, not each individual edit. Do not assume every correction incurs it, or add it to every storage-day example. The beneficiary is the party that would bear the fee; a forwarder cannot claim customer-paid charges as its own cash savings.
+
+### 3. Cost at volume and conditional savings
+
+Currency reference [S144]: **US$1 = RM4.1905**, BNM, **4 December 2026 at 12:00**. Used consistently for these dated comparisons; it is not the actual API billing conversion or a forecast. All rows repeat the synthetic document/follow-up mix above and exclude other costs.
+
+| Assumed processed cases/month | Token USD, A / B | Token MYR, A / B | Whole 5kg charged shipment-days to cover tokens, A / B |
+|---|---:|---:|---:|
+| 10,000 | 14.16 / 16.44 | 59.35 / 68.88 | 2 / 2 |
+| 100,000 | 141.62 / 164.38 | 593.45 / 688.85 | 11 / 12 |
+| 1,000,000 | 1,416.18 / 1,643.84 | 5,934.52 / 6,888.50 | 104 / 120 |
+
+Break-even column = `ceil(unrounded token MYR / 57.50)`. These are **API-token-only** thresholds, not total-business break-even or a measured prevention rate. Day equivalents may belong to fewer shipments. Reprice the actual workload if models, document lengths, correction rounds or exception mix change.
+
+At **10,000 processed cases/month**:
+
+| Assumed 5kg chargeable shipment-days actually prevented | Avoided tariff amount | Amount after token cost A | Amount after token cost B |
+|---|---:|---:|---:|
+| 0 | RM0.00 | −RM59.35 | −RM68.88 |
+| 1 | RM57.50 | −RM1.85 | −RM11.38 |
+| 10 | RM575.00 | RM515.65 | RM506.12 |
+| 100 | RM5,750.00 | RM5,690.65 | RM5,681.12 |
+
+**Actual net cash = evidenced avoided fees + evidenced cash labor reduction − all incremental cash costs.** Subtract hosting, storage, messaging, human oversight/rework, billing additions and other attributable operating costs; include setup in year-one cash/ROI. Do not count labor twice or silently default missing operating costs to zero. The table deliberately reports only the amount left after model tokens. At 1M cases, even 100 such days is insufficient to cover tokens under either scenario: **−RM184.52 / −RM1,138.50** before other costs.
+
+**Applying the published volume context:** if, purely as a scale illustration, each reported unit were one processed document case at 100% coverage, the Jan–Oct 2026 e-Declare monthly average **924,151.9 transactions** would imply **US$1,308.77 / US$1,519.15** in model tokens under A/B. The separate H1 2026 physical international courier average **1,144,100 items/month** would imply **US$1,620.26 / US$1,880.71**. The mapping and 100% coverage are assumptions; these populations overlap and must not be added. Neither series establishes customers, eligible DHL shipments, documentation errors, preventable days, revenue or national savings. Use actual eligible customer cases for a commercial model.
+
+### 4. Time and full-business calculation
+
+API cost cannot tell us human minutes saved. For 10,000 cases, **assumed net active-time reductions of 1 / 5 / 10 minutes per case** imply **166.67 / 833.33 / 1,666.67 staff-hours**. These are sensitivity examples only. No manual baseline or customer timing has been supplied. Value capacity using a documented loaded hourly rate; it becomes cash savings only when an actual expenditure is avoided.
+
+For a consistent customer/carrier population, let `N` be processed cases/month, `p` the baseline share with document-preventable charged holds, `r` the fraction of those holds prevented, and `k` the marginal cash avoided per prevented event. With API cost `c`, other variable cash cost `v` per case, and fixed incremental monthly cash cost `F`:
+
+```text
+Expected monthly net cash = N × (p × r × k − c − v) − F
+Whole avoided events needed = ceil((N × (c + v) + F) / k)
+Required prevention fraction r = (c + v + F/N) / (p × k)
+```
+
+These are conditional model definitions. Require `N > 0`, `k > 0`, `0 < p ≤ 1`, `0 ≤ r ≤ 1`, non-negative costs and consistent currency/month. A required fraction above 1 is infeasible for that population; missing inputs produce **N/A**. If using days instead of events, supply expected prevented billed days directly and do not label that ratio a prevention probability. A 20.25% customs document-examination share is not `p`; synthetic HOLD outcomes are not `p` or `r` either.
+
+**To turn this into measured business impact:** record case ID, carrier/service/date, fee payer, carrier-assessed weight, actual chargeable days/amendments, tariff/negotiated fee, manual and assisted active minutes for the same completed outcome (including review/rework/false escalations), paired/control evidence that the intervention prevented the charge, full API usage/billing and other incremental costs. Distinguish comparable controls from assumed counterfactuals; a better document does not itself prove an avoided charge. Report attempted/completed/unresolved cases and adverse outcomes, not only successful corrections. Required measurement definitions continue below.
+
+**Pitch wording ready to use:** “Using recorded synthetic document cases and verified OpenAI rates, model tokens cost about US$1,416 or US$1,644 per million cases under two pricing scenarios, including the two recorded clarification rounds. DHL's published 2026 Malaysia tariff makes one chargeable storage day RM57.50 at an illustrative 5kg. Avoiding two such days would cover the model tokens for 10,000 cases under these scenarios, before other costs. Actual customer savings still require measurement.” Do not shorten this to “we save RM57.50 per shipment.”
 
 ## What is factual, and how to use it
 
@@ -191,17 +279,18 @@ Assisted time includes review, corrections and rework. A shorter model response 
 
 ### AI usage cost
 
-**Calculation definition; no service price or measured spend supplied.**
+**Calculation definition; the dated rates and conditional recorded-token estimates above supply the current worked example, not reconciled billed spend.**
 
 ```text
 USD cost = Σ[(uncached input tokens × input USD/million
             + cached input tokens × cached USD/million
+            + cache-write tokens by retention × applicable write USD/million
             + output tokens × output USD/million) / 1,000,000
             + other billable tool/storage charges]
 MYR cost = USD cost × documented MYR per USD
 ```
 
-Use mutually exclusive token categories and the selected service's applicable price and billing date. Include billable usage from failed calls and retries. Match any other billable units to that service's rate card; a provider using a different billing basis needs its corresponding calculation. **Inputs required:** actual usage records, applicable rates, other charges and documented billing FX. Estimated usage produces an estimate; measured usage multiplied by list prices is a calculated usage cost, not necessarily the final invoice after taxes, credits or discounts. Billing FX and customs FX are different bases. No fixed token price, wage or exchange rate is asserted in this reference.
+Use mutually exclusive token categories: ordinary input excludes both cache reads and writes. Apply the selected service's rate and billing date, without double-counting reasoning already in output. Include billable usage from failed calls and retries. Match any other billable units to that service's rate card. **Inputs required:** actual usage records, applicable rates, other charges and documented billing FX. Estimated usage produces an estimate; recorded usage multiplied by list prices is not necessarily the final invoice after taxes, credits or discounts. Billing FX and customs FX are different bases. The worked comparison above uses dated public prices and reference FX, not permanent constants or a wage assumption.
 
 ### Evaluation definitions
 
@@ -219,7 +308,7 @@ Use mutually exclusive token categories and the selected service's applicable pr
 
 Count discrepancy findings by the agreed unique-cause rule and readiness/escalation outcomes by case; show raw counts alongside percentages. Zero denominators are **N/A**. Use the actual adjudicated BLOCK + REVIEW count as the false-readiness denominator. Proposed test-set counts from the incoming model reports are excluded; they are not executed results.
 
-The [source index](SOURCES.md) provides the inspected locations and provenance. Raw model reports, unverified historical volume rows and hypothetical savings forecasts are excluded from this published research package. The supplied kettle PDFs are a separate fixture set from the developer-generated S1–S13 documents in `public/samples/`; their findings do not certify those newer files.
+The [source index](SOURCES.md) provides inspected locations and provenance. Raw model reports, unverified historical volume rows and unsupported savings forecasts are excluded. Explicit conditional examples in the impact section are not observed results. The supplied kettle PDFs are a separate fixture set from the developer-generated S1–S13 documents in `public/samples/`; their findings do not certify those newer files.
 
 [S47]: https://storage.dosm.gov.my/trade/trade_2026-09_headline_en.pdf
 [S48]: https://www.miti.gov.my/miti/resources/Media%20Release/Press_Release_Trade_Performance_2025.pdf
@@ -251,3 +340,8 @@ The [source index](SOURCES.md) provides the inspected locations and provenance. 
 [S134]: https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-IPR-2024_V-241025-2.pdf
 [S135]: https://www.customs.gov.my/en/statistic
 [S136]: https://www.mcmc.gov.my/en/resources/statistics/postal-courier-pocket-book-of-statistics
+[S140]: https://developers.openai.com/api/docs/models/gpt-6-luna
+[S141]: https://developers.openai.com/api/docs/guides/decisions
+[S142]: https://developers.openai.com/api/docs/guides/prompt-caching
+[S143]: https://mydhl.express.dhl/content/dam/downloads/my/en/rate-guide/service_and_rate_guide_my_en_2026.pdf.coredownload.pdf
+[S144]: https://data.bnm.gov.my/dashboards/exchange-rates

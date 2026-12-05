@@ -1,6 +1,34 @@
 # Source index for the published research
 Verified handoff: 5 December 2026, Asia/Kuala_Lumpur. Start with [02 numbers/pitch](02-PROBLEM-EVIDENCE.md) or [03 rules](03-MALAYSIA-REGULATORY-CASE.md). This index is optional audit detail.
 
+## Impact-analysis audit — 5 December 2026
+
+User approved verified public fees with conditional savings. Three independent read-only agents audited API accounting, avoidable fees, and causal/financial claims; the integrator inspected primary sources, visually checked the fee table and reproduced the calculations. This extends research02; it does not certify live app performance or change application code.
+
+| ID | Primary source | Inspected location / basis |
+|---|---|---|
+| S140 | [OpenAI GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | Pricing: Standard ordinary/cache-read/30m-write/output rates, long-context and processing conditions; checked 5 Dec 2026. |
+| S141 | [OpenAI Decisions](https://developers.openai.com/api/docs/guides/decisions) | Pricing and availability; cache fields included in input; input-only charging and applicable cache/region/context rules. |
+| S142 | [OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) | Write-rate replacement, retention-specific rates and usage accounting. Zero reads does not establish zero writes. |
+| S143 | [DHL Express Malaysia 2026 guide](https://mydhl.express.dhl/content/dam/downloads/my/en/rate-guide/service_and_rate_guide_my_en_2026.pdf.coredownload.pdf) | Printed/PDF pp13,22; fee conditions and table visually checked. Both storage components are daily. No national cost inference. |
+| S144 | [BNM exchange-rate dashboard](https://data.bnm.gov.my/dashboards/exchange-rates) | 4 Dec 2026 at 12:00, MYR4.1905/USD; dated reference conversion, not the API invoice FX. |
+
+**Repository evidence:** audited baseline `ba659933059a47afe75af2f865be3764ec49edf6`; `data/demo-cache.json` SHA256 `2fd57c4d12b581d42a9524c3a5e54f7cbc4bfe3a34675e3b4f29601dd49ee18e`. Application-generated `recordedAt` range: `2026-12-05T03:23:59.340Z`–`2026-12-05T03:41:35.157Z` (11:23:59–11:41:35 KL). These timestamps are not provider attestations. Twelve document cases contain three synthetic document images; one contains one. No independent live rerun, production sample or invoice was supplied.
+
+The [offline reproduction script](impact-analysis.mjs) reads individual `result.llmCalls`, validates them against aggregate counts/tokens, and calculates unrounded costs. Initial document keys start `ingest:`; clarification keys match `\|.+=`; remaining keys are initial structured-text runs. Match follow-ups by sample ID: S1 and S11. The full document cohort has 13 initial cases and two follow-ups, not 15 independent shipments. The script rejects snapshot drift, unknown models, missing usage and recorded errors for this fixed audit. It does not test provider execution, future billing or application decisions.
+
+**Accounting findings for the developer:** `lib/llm.ts` does not retain cache-write quantities/retention, actual tier or provider request IDs; retries and some failure/parse-error usage can be absent. `lib/openai.ts` allows one SDK retry. `scripts/cost-report.mjs` and `lib/metrics-summary.ts` omit clarification rounds and use stored rounded estimates; unknown-price filtering could understate future costs. The cache overwrites keys and is not a ledger. Future billing verification needs complete attempt/usage records and provider reconciliation; the current two pricing scenarios only reprice known tokens. The report's USD1/5/20 hold examples and `Volume.md` time/wage/error inputs are assumptions. Merchandise price bands and synthetic USD210 freight are not avoidable-cost evidence.
+
+`lib/pipeline.ts` computes parallel overlap from agent spans; Compliance waits for Classifier within its span. Therefore `savedMs` is not a measured serial speedup or staff time reduction. The research excludes it from benefit calculations. Initial 3 CLEAR_FAST / 6 HOLD / 4 ESCALATE outcomes describe fixture composition, not real hold rates or accuracy. Correct outcomes and human effort require separate adjudicated evaluation.
+
+**Date check:** [DHL's current customs-services HTML](https://www.dhl.com/my-en/home/express/products-and-solutions/products-and-services-overview/customs-services.html) advertises terms effective 1 Jan 2027. The impact example deliberately uses the 2026 PDF. UPS/FedEx snippets with uncertain effective periods were not used. The tariff alone does not establish that a charge occurred, was preventable, or was borne by the forwarder.
+
+**Reproduction:** from repository root, `node Documentation/Research/impact-analysis.mjs`. No network/API calls. JSON contains both pricing scenarios, case counts, token totals, processing durations, volume illustrations, fee arithmetic, negative-benefit examples and conditional active-time sensitivities. Pricing, FX and tariff assumptions are dated; refresh them before another period. Actual saved hours, prevented fees and full-business ROI remain unmeasured.
+
+**Verification completed:** calculator execution and JavaScript syntax check passed; an independent Python Decimal pass completed 50 arithmetic/local-reference checks. All three reviewers passed their assigned scopes after corrections to the per-shipment amendment fee wording and free-period condition. Fee table p22 was also visually checked by the integrator. This is research/calculation verification; no application acceptance test or customer-savings experiment was performed.
+
+For cross-machine reproduction, the script checks the same snapshot after normalizing CRLF to LF: SHA256 `6b6e2209f76f273ca2c26c5cd28fde5bf0dc58cc30fd93f966f71129993e7f65`. Both checkout line endings pass; a changed recording fails. Raw-byte SHA above preserves the original local provenance.
+
 ## Inspected sources
 Stable IDs retain gaps deliberately: only sources used by the published handoff are listed. Vendor pages verify advertising, not performance; synthetic documents verify their contents, not real shipments. Dates and applicability remain attached to the claims.
 
