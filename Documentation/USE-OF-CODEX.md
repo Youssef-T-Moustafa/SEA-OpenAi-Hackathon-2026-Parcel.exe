@@ -91,19 +91,24 @@ These choices also align with OpenAI's published [harness-engineering account](h
 
 ## Questions and answers
 
-**“How deep was your use of Codex?”**  
+**“How deep was your use of Codex?”**
+
 “Across planning, implementation, review, debugging, tests, integration and evidence preparation. Here is one feature, the correction we made, and the test protecting it.” Then show the stream-failure example.
 
-**“How did the sessions avoid conflicting with each other?”**  
+**“How did the sessions avoid conflicting with each other?”**
+
 “We separated work in worktrees and used shared schemas/API contracts. Integration was a separate step against the current branch. Humans retained scope and acceptance decisions.” Do not claim no conflicts ever happened or that every team session followed identical discipline.
 
-**“What did humans do?”**  
+**“What did humans do?”**
+
 “Chose the problem, scope, demo and tradeoffs; supplied domain context; directed the sessions; reviewed evidence; and decided what to accept.” Do not attribute business judgment or authorization to an autonomous coding agent.
 
-**“What is the agentic behavior?”**  
+**“What is the agentic behavior?”**
+
 “For engineering, Codex inspected files, edited code, ran tools/checks, reviewed failures and iterated. In the product, a bounded pipeline combines model outputs, deterministic tools, corrective document intake and rerouting.” The core shipment pipeline is explicitly orchestrated TypeScript, not an unrestricted model-generated plan.
 
-**“How did you test it?”**  
+**“How did you test it?”**
+
 Use the current check record below. Explain which tests are offline, which use a mocked API, and what still needs live evaluation. Never turn a passing unit-test count into an accuracy percentage.
 
 ## Current check record and show-ready evidence
