@@ -43,4 +43,11 @@ body { font-family: var(--font-sans); font-size: 13px; -webkit-font-smoothing: a
   background-image: linear-gradient(45deg, rgba(255,255,255,.35) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.35) 50%, rgba(255,255,255,.35) 75%, transparent 75%);
   background-size: 12px 12px; animation: progress .6s linear infinite;
 }
-@media (prefers-reduced-motion: reduce) { .row-in, .blink, .slide-in, .progress-stripes { animation: none !important; } }
+/* Talk page: voice orb rings + transcript bubbles */
+@keyframes orb-ring { from { box-shadow: 0 0 0 0 var(--ring); } to { box-shadow: 0 0 0 22px transparent; } }
+.orb-idle { --ring: rgba(31, 94, 255, .45); animation: orb-ring 1.8s ease-out infinite; }
+.orb-agent { --ring: rgba(31, 94, 255, .55); animation: orb-ring 1s ease-out infinite; }
+.orb-user { --ring: rgba(15, 123, 85, .55); animation: orb-ring 1s ease-out infinite; }
+@keyframes slide-up { from { transform: translateY(6px); opacity: 0 } to { transform: none; opacity: 1 } }
+.slide-up { animation: slide-up 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .row-in, .blink, .slide-in, .progress-stripes, .orb-idle, .orb-agent, .orb-user, .slide-up { animation: none !important; } }
