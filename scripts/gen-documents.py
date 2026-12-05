@@ -220,7 +220,10 @@ def label(s, spec, ref, date):
         x = 40 + (i % 3) * 380
         y = 350 + (i // 3) * 100
         d.text((x, y), k, font=font(18, bold=True), fill=GREY)
-        d.text((x, y + 28), v, font=font(32, bold=True), fill=INK)
+        size = 32  # shrink long values (e.g. "Power bank (Li-ion, UN3480)") so they don't run into the next column
+        while size > 18 and d.textlength(v, font=font(size, bold=True)) > 360:
+            size -= 1
+        d.text((x, y + 28 + (32 - size) // 2), v, font=font(size, bold=True), fill=INK)
     # fake barcode
     x = 40
     import random
