@@ -553,23 +553,17 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 
 | # | Item | Status | Owner |
 |---|---|---|---|
-| 1 | **Project write-up, max 1,500 characters** (problem, solution, build direction, how we used Codex) | Draft below | Yap finalizes at ~16:30 |
+| 1 | **Project write-up, max 1,500 characters** (problem, solution, build direction, how we used Codex) | [Submission copy](PROJECT-WRITE-UP.md) | Yap finalizes at ~16:30 |
 | 2 | **Public repo link** | ✅ Done: https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe (confirm it's **public**) | Youssef |
 | 3 | **Deployed prototype** (public **Vercel** link; see the ChatGPT Sites flag in §6.1) | ⬜ | Youssef |
 | 4 | Submission via **Google Form** | ✅ known; Yap to open it early and note every field | Yap |
 | 5 | Pitch deck + demo rehearsed ×3 | ⬜ | Yap |
 
-### 10.1 Write-up draft (limit 1,500 characters; current plain-text draft: 1,312 characters including paragraph breaks; recount after every edit)
+### 10.1 Project write-up
 
-> **Problem.** Missing or inaccurate shipment information can trigger customs holds and clarification. Parcel.exe targets document preparation and correction before filing; no national majority-cause or avoided-delay claim is established by the research.
->
-> **Solution.** Parcel.exe is an AI customs copilot with two sides. For senders, it turns plain language or a product photo into a customs-ready description, an HS code with a confidence score, and flags for restricted goods or missing data, asking only the follow-ups that matter. Behind it, a team of autonomous agents (Classifier, Compliance, Valuation, Router) screens every shipment and decides CLEAR FAST, HOLD or ESCALATE, with an explainable trace. Deterministic guardrails stop the model from auto-clearing risky parcels, and low-confidence cases go to an officer with the exact question to resolve.
->
-> **Build direction.** Autonomous & Adaptive AI (agents that act, adapt to missing information and know when to hand off) and Deep Domain AI (customs classification and compliance).
->
-> **How we used Codex.** Codex built the app during the event: project scaffold, typed API routes, the agent pipeline, UI components, policy tests, and the deployment setup. Product reasoning runs on the OpenAI API, using structured outputs, tool calls and the Decisions API for routing.
+[Project write-up](PROJECT-WRITE-UP.md) is the single submission copy: **1,477 characters including paragraph breaks**, within the 1,500-character limit. The file contains only the judge-facing text. It covers the problem, solution, build directions and Codex workflow. It supersedes the earlier draft in this section.
 
-*(Update the Codex paragraph with specifics at the end of the day. Keep it truthful.)*
+Supporting evidence: [Codex engineering and revision-qualified checks](USE-OF-CODEX.md), [conditional impact analysis](Research/IMPACT-ANALYSIS.md). The 45-test result refers to application revision `09ab194`, checked on 5 December 2026; it is not a live-model accuracy measure. Customer savings remain unmeasured.
 
 ---
 

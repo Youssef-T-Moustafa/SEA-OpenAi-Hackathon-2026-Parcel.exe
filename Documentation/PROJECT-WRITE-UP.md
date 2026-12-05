@@ -1,0 +1,7 @@
+Parcel.exe helps freight forwarders resolve shipment paperwork problems before they become costly exceptions. Missing or conflicting information can trigger customs holds, repeated follow-ups and storage charges. We focus on the correction work between finding a problem and deciding what happens next.
+
+The copilot reads invoices, packing lists and shipping labels, checks for discrepancies, and screens classification, restrictions and value. Coordinators see findings, supporting details and agent activity. Shippers receive a link to clarify issues and upload corrected documents. The system reruns screening and keeps unresolved cases actionable. Deterministic rules constrain model decisions; uncertain cases go to human review. Screening is not customs clearance.
+
+Parcel.exe aligns with Autonomous & Adaptive AI and Deep Domain AI: agents respond to new documents within a defined customs workflow. The commercial goal is less coordinator rework and fewer document-related charges. Our impact analysis compares recorded model usage with published fees under explicit conditions; customer savings remain to be measured.
+
+We used Codex for architecture, parallel backend and UI development, independent review, debugging, regression tests and integration. Shared contracts and separate worktrees coordinated the work. Local verification passed 45 tests and TypeScript checks, including model-rule disagreement and interrupted execution. Humans owned scope and acceptance.
