@@ -13,6 +13,22 @@ Checked 5 December 2026. Working file 1 of 2; [Malaysia and cross-border rules](
 
 The conditions below govern the calculations. They are not evidence that those conditions hold in a real business or shipment.
 
+## Physical packages and parcels: verified 2026 evidence
+
+**MCMC reports 3,458,900 international courier packages and parcels in January–March 2026.** This is a reported physical-item volume, separate from customs declarations. The source presents a single international category; it does **not** provide an inbound/outbound split [S126].
+
+| Observed period | International packages/parcels | Domestic packages/parcels | International monthly average, calculated | Source |
+|---|---:|---:|---:|---|
+| July–September 2025 (Q3) | 5,039,500 | 387,075,100 | 1,679,833 | [MCMC Q4 2025][S125], p 9, previous-quarter values |
+| October–December 2025 (Q4) | 3,553,100 | 434,791,300 | 1,184,367 | [MCMC Q4 2025][S125], p 9; also reproduced in S126 |
+| January–March 2026 (Q1) | 3,458,900 | 452,804,300 | 1,152,967 | [MCMC Q1 2026][S126], p 9 |
+
+**Reproduction:** the source unit is thousands (`'000`); multiply by 1,000. Monthly average = reported quarter total / 3, rounded to the nearest item. These averages are not separate observed January, February or March counts. Values retain the source's precision; conversion to whole items adds no precision. Both reports' p 11 says courier statistics cover all active courier licensees conducting courier activity and defines traffic periods by quarter. This table uses only packages/parcels, excluding the separately reported express-document and other-item categories. It is not all-mode international freight or a count of unique orders/customers.
+
+**Ready-to-use slide:** “Malaysia's licensed couriers handled 3.46 million international packages and parcels in Q1 2026—about 1.15 million per month on average.” Footnote: MCMC, *Postal and Courier Facts & Figures, Q1 2026*, pp 9,11. This is a historical quarter, not full-year 2026 or a forecast.
+
+**Which number to use:** use MCMC for physical international courier volume; use K1/K2 below for directional customs-document workload. Do not add the two series, turn the international category into inbound or outbound counts, or use the customs import/export ratio to manufacture a parcel split. Neither table establishes how many items need our app or have documentation errors. A nationwide physical-parcel inbound/outbound split remains unverified.
+
 ## Malaysia inbound and outbound declaration workload
 
 **Published counts, independently checked in the original RMCD reports.** K1 is the import series and K2 the export series here. These are the reports' electronic customs-declaration counts across commodity groups, not unique physical shipments, parcels, orders, containers or AWBs. They do not establish coverage of all non-electronic or special procedures.
@@ -156,6 +172,8 @@ The [source index](SOURCES.md) provides the inspected locations and provenance. 
 [S108]: https://data.aseanstats.org/internal/kpi-chart-data
 [S123]: https://www.customs.gov.my/images/penerbitan/laporan-tahunan-kastam-2024-new.pdf
 [S124]: https://www.customs.gov.my/images/penerbitan/laporan-tahunan-JKDM-2025.pdf
+[S125]: https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-4Q2025-Postal-Eng.pdf
+[S126]: https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-1Q2026-Postal-Eng.pdf
 [S04]: https://www.dhl.com/my-en/home/express/shipping-and-tracking/customs/customs-clearance.html
 [S20]: https://www.cargowise.com/ai/
 [S22]: https://www.customsinfo.com/customs-compliance-software/

@@ -611,7 +611,7 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 | **G6** | HS rows, restrictions, price bands: validated data | Credibility | Hasan / Youssef integration | Research 03 delivered: sourced descriptions and conditions for S1–S13. Runtime rows/expected decisions still require case-level review; price bands remain illustrative. |
 | **G7** | Decisions API exact request shape, availability, limits on our key | Router agent | Youssef | ⬜ test first, log in §15 |
 | **G8** | Vision input payload size on Vercel functions (body size limit) | P1 feature | Youssef | ⬜ test early; downscale images client-side |
-| **G9** | Sourced hold-impact stats | Pitch credibility | Hasan | Research 02 supplies verified national declaration workload; national avoidable hold-cost/error-rate claims are excluded. |
+| **G9** | Sourced hold-impact stats | Pitch credibility | Hasan | Research 02 supplies verified national declaration workload and MCMC international courier packages/parcels (Q1 2026: 3,458,900). The courier source has no inbound/outbound split; national avoidable hold-cost/error-rate claims are excluded. |
 | **G10** | Vercel deployment protection off for production | Judges must open the link | Youssef | ⬜ |
 | **G11** | Do we show duty/tax at all? | Scope + risk of wrong numbers | Team | Proposed: **no**, only an illustrative band if time |
 | **G12** | Final names/logos (no third-party brands) | Legal hygiene | Yasith | ⬜ |

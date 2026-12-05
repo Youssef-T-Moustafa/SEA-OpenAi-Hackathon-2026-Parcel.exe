@@ -80,6 +80,18 @@ Stable IDs retain gaps deliberately: only sources used by the published handoff 
 - The 2025 K1 verification components sum to 5,908,738, which exceeds electronic K1 by 178,951. No cause for this gap is asserted. The source's 2023 verification components differ from its stated total by 34; that row is excluded from the working statistics.
 - The incoming brief's 2022/2023 electronic series and conflicting 2022 K2 figures are excluded from the published comparison. No national error rate, unique physical shipment count or hypothetical customer portfolio is inferred.
 
+## Physical courier volume sources and verification
+
+| ID | Source | Reporting period | Inspected location | Scope |
+|---|---|---|---|---|
+| S125 | [MCMC Postal and Courier Facts & Figures, Q4 2025](https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-4Q2025-Postal-Eng.pdf) | October–December 2025, with Q3 comparator | PDF/printed pp 9,11 | Official PDF downloaded; p 9 rendered and visually inspected. International packages/parcels 3,553.1 thousand; Q3 5,039.5 thousand. Domestic values separate. |
+| S126 | [MCMC Postal and Courier Facts & Figures, Q1 2026](https://www.mcmc.gov.my/skmmgovmy/media/General/pdf2/MCMC-1Q2026-Postal-Eng.pdf) | January–March 2026, with Q4 2025 comparator | PDF/printed pp 9,11 | Official PDF downloaded; p 9 rendered and visually inspected. International packages/parcels 3,458.9 thousand; domestic 452,804.3 thousand. P 11 establishes active-licensee coverage and quarterly traffic periods. |
+
+- S125 SHA256: `6a0a3ff3d1864011c2aa1968bc28ac820126ff9cbacbce5d8dfcc357d8a31da6`.
+- S126 SHA256: `60fb279f70b5beeb02bcd1dcf78ca889dceb9084972c4ad6c408c438fb728c68`.
+- The PDFs publish international totals, without inbound/outbound columns. Whole-item conversion = thousands × 1,000; monthly averages = quarter / 3. No monthly observations, directional split or annualized 2026 projection is asserted. These are courier items, not all-mode freight or unique orders.
+- Secondary articles were discovery leads only. Their unverified full-year totals and extrapolations were not imported. The quarterly counts above were checked directly against MCMC PDFs on 5 December 2026.
+
 ## Publication boundary
 
 The incoming volume brief and earlier model reports were research leads, not authorities. Only supported findings were selected for this publication. Raw reports, historical research leads, assumed ROI/market share and unsupported error/delay/cost claims were not imported into Prod. This does not certify every pre-existing statement or runtime data row elsewhere in the repository.
