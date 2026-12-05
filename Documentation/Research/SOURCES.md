@@ -29,6 +29,25 @@ The [offline reproduction script](impact-analysis.mjs) reads individual `result.
 
 For cross-machine reproduction, the script checks the same snapshot after normalizing CRLF to LF: SHA256 `6b6e2209f76f273ca2c26c5cd28fde5bf0dc58cc30fd93f966f71129993e7f65`. Both checkout line endings pass; a changed recording fails. Raw-byte SHA above preserves the original local provenance.
 
+### Carrier expansion — 5 December 2026
+
+Requested coverage beyond DHL: six providers across express, last mile and sea-freight terminal operations. The same research02 section remains the team entry point. Public numeric fees and unquantified contract-based charges are explicitly separated; coverage is representative, not every carrier. No integration or new product scope is claimed.
+
+| ID | Primary source | Verified scope / limits |
+|---|---|---|
+| S145 | [FedEx Malaysia other surcharges](https://www.fedex.com/en-my/shipping/surcharges/other-surcharges.html) | Manual-document handling RM21.20 including stated6%SST, effective1Dec2024; suspension announced18Jan2027. Billing change RM40 per revised/rebilled invoice, excludingtax; not a generic customs correction fee. |
+| S146 | [FedEx Malaysia storage FAQ](https://www.fedex.com/en-my/customer-support/faq/receiving/tracking-questions/storage-fees.html) | Possible storage and duty/tax-payer allocation; no Malaysian numeric rate or grace established. |
+| S147 | [UPS Malaysia rates](https://www.ups.com/my/en/support/shipping-support/shipping-costs-rates) | Current page announces guide effective20Dec2026; inspected preview already2027. Storage/exception amount not verified for this comparison. |
+| S148 | [SPX Malaysia terms](https://spx.com.my/en/terms-of-service.html) | Updated30Oct2026; §§4.8,5.12–5.16,6.1: accurate instructions, delivery attempts, potential returncosts, individuallynotified returnfees and ratecards/quotes. No universal exceptionfee. |
+| S149 | [Ninja Van Malaysia B2B terms](https://www.ninjavan.co/en-my/b2b-terms-and-conditions) | §§2.3,4.1,5.1(d),6.4(g): relabelling/repacking,customs representation,accuratecontents,freight stillpayable for qualifyingdetention. No fixednumericfee. |
+| S150 | [Ninja Van address changes](https://www.ninjavan.co/en-my/support/shipper-support/how-to-ship/making-changes-to-my-order) | Charge only if newarea shippingcost higher; not every correction. |
+| S151 | [Ninja Van returns](https://www.ninjavan.co/en-my/support/consignee-support/parcel-return) | Return service/size conditions; accountfee needed. |
+| S152 | [Westports container tariff](https://www.westportsholdings.com/wp-content/uploads/2025/2025%20Tariff%20file/New%20Tariff%20Increase_1st%20Feb%202026%281%29.pdf?_t=1772682293) | Effective1Feb2026,updated9Feb; p4 visually inspected. Selected20ft OOG72–504hourband only, not regularcontainer/parcelrate. Current [download centre](https://www.westportsholdings.com/download-center/) also links future2027 tariffs; excluded. |
+
+**Source conflicts and exclusions:** an initial UPS tool response showed dated2026 PRN/paper-invoice amounts, but reopening the same URL returned a newer page without them; native retrieval was denied. The claimed RM105/RM161 rates were rejected from verified tables/calculations. Search excerpts and a mutable2027 preview cannot establish current2026 applicability. This supersedes the preliminary subagent recommendation. No Malaysia storage/return amount was established for FedEx or UPS. FedEx's Japan storage PDF and old Ninja returnrates were excluded. Duty-advancement fees are not treated as savings from better documents.
+
+**Attribution:** FedEx already offers [Electronic Trade Documents](https://www.fedex.com/en-my/customs-tools/electronic-trade-documents.html). Only incremental, successful carrier submission for an otherwise chargeable shipment can support that fee-saving scenario. SPX/Ninja return conditions establish a possible cost mechanism, not a measured returnfrequency or currentapp preventioncapability. Westports illustrates terminal economics; model calls per container must be measured separately. Unknown fees remain null/N/A in the offline calculator, never zero. No public numeric SPX fee is invented.
+
 ## Inspected sources
 Stable IDs retain gaps deliberately: only sources used by the published handoff are listed. Vendor pages verify advertising, not performance; synthetic documents verify their contents, not real shipments. Dates and applicability remain attached to the claims.
 

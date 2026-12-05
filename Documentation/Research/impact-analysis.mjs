@@ -96,6 +96,22 @@ const nationalScale = [
 ].map(x => ({ ...x, assumption: 'Illustrative one processed case per item at 100% coverage; do not add these series',
   conditionalTokenUSD: [basis.ordinaryUSDPerCase, basis.all30mWriteUSDPerCase].map(c => x.count*c) }));
 
+// Different charge events and tax bases: do not average as a generic hold fee.
+const carrierIllustrations = [
+  { provider: 'DHL Express MY', unit: '5kg assessed storage, one billed shipment-day after grace', feeMYR: 57.5, tax: 'excludes Service Tax', source: 'S143' },
+  { provider: 'FedEx MY', unit: 'qualifying manual-document handling shipment, avoided by actual carrier ETD + digital AWB', feeMYR: 21.2, tax: 'includes stated 6% Service Tax', source: 'S145; suspension announced 18 Jan 2027' },
+  { provider: 'Westports', unit: '20ft OOG container, one prevented billed 24h interval or part in >72-504h band', feeMYR: 37.5, tax: 'tariff amount; invoice taxes/other charges separate', source: 'S152 effective 1 Feb 2026' },
+].map(x => ({ ...x, assumedAvoidedUnits: 10, grossConditionalMYR: x.feeMYR*10,
+  tokenOnlyContributionMYR: scenarios[0].costsMYR.map(c => x.feeMYR*10-c),
+  workloadAssumption: '10000 cases repeating synthetic document/follow-up mix; NOT measured provider workload or prevention; excludes other costs',
+}));
+const unquantifiedFees = [
+  { provider: 'SPX MY', event: 'eligible additional return/redispatch charge', amountMYR: null },
+  { provider: 'Ninja Van MY', event: 'eligible contracted return/relabelling charge', amountMYR: null },
+  { provider: 'UPS MY', event: 'applicable current Malaysia exception/storage charge', amountMYR: null },
+  { provider: 'FedEx MY', event: 'applicable Malaysia storage charge', amountMYR: null },
+].map(x => ({ ...x, status: 'N/A: dated applicable contract/quote/invoice required; do not substitute DHL or zero' }));
+
 console.log(JSON.stringify({
   checkedDate: '2026-12-05', sha256, lfNormalizedSha256,
   recordedAt: records.map(([,v]) => v.recordedAt).sort().filter((_, i, a) => i===0 || i===a.length-1),
@@ -103,6 +119,6 @@ console.log(JSON.stringify({
   scenarioArrayOrder: ['A: ordinary input', 'B: all recorded input at 30-minute cache-write rate'],
   sources: { rates: 'https://developers.openai.com/api/docs/models/gpt-6-luna', decisions: 'https://developers.openai.com/api/docs/guides/decisions', cache: 'https://developers.openai.com/api/docs/guides/prompt-caching', fee: 'https://mydhl.express.dhl/content/dam/downloads/my/en/rate-guide/service_and_rate_guide_my_en_2026.pdf.coredownload.pdf', fx: 'https://data.bnm.gov.my/dashboards/exchange-rates' },
   cohorts, exampleStorageWeightKg: exampleKg, exampleChargePerDayMYR: dayFee, referenceMYRPerUSD: fx,
-  scenarios, nationalScale,
+  scenarios, nationalScale, carrierIllustrations, unquantifiedFees,
   activeTimeScenarios: [1,5,10].map(netMinutesPerCase => ({ status: 'ASSUMED, NOT MEASURED', processedCases: 10000, netMinutesPerCase, hoursReleased: 10000*netMinutesPerCase/60 })),
 }, null, 2));

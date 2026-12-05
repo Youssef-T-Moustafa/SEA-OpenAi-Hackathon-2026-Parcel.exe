@@ -616,7 +616,7 @@ Be able to show **evidence** that Codex did real work, not just autocomplete:
 | **G11** | Do we show duty/tax at all? | Scope + risk of wrong numbers | Team | Proposed: **no**, only an illustrative band if time |
 | **G12** | Final names/logos (no third-party brands) | Legal hygiene | Yasith | ⬜ |
 | **G13** | ~~Showcase material~~ → synthetic, watermarked document bundles for S1–S13 in `public/samples/` (invoice, packing list, label). Photos dropped: not part of a customs submission | Demo input | Youssef | ✅ |
-| **G15** | Unit economics: carrier-specific avoidable charges versus recorded token cost | Pitch: "is it worth it at 1M/month?" | Hasan | Research 02 impact analysis delivered: verified OpenAI rates and DHL 2026 tariff; includes recorded clarifications, cache-write sensitivity, volume examples and offline reproduction. At 10k cases: token scenarios RM59.35 / RM68.88; two qualifying 5kg charged storage-days cover tokens only. Customer savings, human time and full billing remain unmeasured. |
+| **G15** | Unit economics: carrier-specific avoidable charges versus recorded token cost | Pitch: "is it worth it at 1M/month?" | Hasan | Research 02 delivered: OpenAI rates; DHL/FedEx/Westports numeric fee examples; UPS/SPX/Ninja Van applicability and missing contract amounts. Includes recorded clarifications, cache-write sensitivity, volume examples and offline reproduction. At 10k cases: token scenarios RM59.35 / RM68.88; two qualifying DHL5kg charged storage-days cover tokens only. Customer savings, human time and full billing remain unmeasured. |
 | **G14** | Record `data/demo-cache.json` with real model runs once the key works (`npm run record-demo`) | Demo insurance | Youssef | ⬜ needs key |
 
 ---
@@ -695,6 +695,8 @@ Add one line per decision: `date time · decision · by whom · why`.
 |  |  |  |  |
 
 **5 Dec, impact research:** Hasan authorized verified public fees and conditional savings. Research 02 now supplies the worked economics and pitch wording; `node Documentation/Research/impact-analysis.mjs` reproduces them offline. Known meter gaps are in SOURCES. National volume is scale context, not eligible customer volume. `savedMs` is agent-span overlap, not staff hours or measured serial speedup. Work log remains measured work only; these assumptions belong in explicitly labelled research scenarios. This clarifies research claims without changing §6 contracts or team scope.
+
+**5 Dec, carrier expansion:** Research 02 now compares DHL, FedEx, UPS, SPX, Ninja Van and Westports, with source entries S145–S152. FedEx document handling and a specific Westports OOG storage band provide additional dated numeric examples. SPX/Ninja contract-based fees and unverified Malaysia storage rates stay N/A until a quote/invoice is supplied. No generic DHL-rate substitution, invented provider shares, carrier integration claim or new build scope. Use per-carrier/service/charge evidence and subtract operating costs once across the portfolio.
 
 ## 16. How to contribute to this doc
 - Edit directly; keep sections intact. Use the legend tags honestly.

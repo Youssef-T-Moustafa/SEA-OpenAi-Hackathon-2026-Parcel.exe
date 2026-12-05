@@ -7,7 +7,7 @@ For economics and the pitch, start with [impact analysis](#impact-analysis-api-c
 
 ## Impact analysis: API cost versus avoidable charges
 
-**Result:** under the explicit pricing scenarios below, processing 10,000 cases with the recorded document/follow-up mix costs **RM59.35 or RM68.88 in metered model tokens**. Preventing ten qualifying 5kg storage-days at DHL's published 2026 rate would avoid **RM575**, leaving **RM515.65 or RM506.12 before other incremental costs**. This is conditional arithmetic, not an observed saving, forecast or complete operating budget. Freight and correctly payable duties/taxes remain payable; their full value cannot be subtracted from API cost and called savings.
+**Result:** under the explicit pricing scenarios below, processing 10,000 cases with the recorded document/follow-up mix costs **RM59.35 or RM68.88 in metered model tokens**. Compare that with the applicable provider's avoidable charges: the carrier table covers **DHL, FedEx, UPS, SPX, Ninja Van and Westports**, with numeric examples where verified and contract inputs where amounts remain unknown. This is conditional arithmetic, not an observed saving, forecast or complete operating budget. Freight and correctly payable duties/taxes remain payable; their full value cannot be subtracted from API cost and called savings.
 
 ### 1. Verified rates and recorded usage
 
@@ -34,7 +34,29 @@ The selected document cohort totals **118,379 input tokens** (107,762 Responses;
 
 The first-pass document cohort averages **13.371 seconds** of recorded processing; structured text **8.062 seconds**. Adding recorded follow-up processing per initial document case gives **14.287 seconds**, range **11.547–19.794 seconds**. This excludes shipper waiting and staff effort. The app's overlapping-agent `savedMs` is neither a measured serial speedup nor human time saved: some timed spans include waiting for another agent. Do not use it in an hours-saved claim.
 
-### 2. Verified avoidable-charge benchmark
+### 2. Carrier comparison: express, last mile and sea freight
+
+**Carrier-neutral method, carrier-specific charges.** Coverage checked on 5 December 2026: DHL, FedEx, UPS, SPX, Ninja Van and Westports. This is a representative Malaysia comparison, not a claim to cover every logistics provider or contract. Apply the charge for the actual service, route, date and payer; do not transfer DHL's storage tariff to other carriers. Published fees establish a possible cost, not that the current app can avoid it.
+
+| Provider / workflow | Verified public evidence | What can enter the impact calculation |
+|---|---|---|
+| **DHL Express — customs storage** | 2026 Malaysia tariff: RM50/shipment/day + RM1.50/kg/day after three working days, excluding Service Tax. [S143] | Proven reduction in **chargeable** days at carrier-assessed weight; worked example below. |
+| **FedEx — trade-document handling** | **RM21.20 including stated 6% Service Tax** for product shipments with manual AWB, or digital AWB without an electronic trade document; effective 1 Dec 2024. Page announces suspension from **18 Jan 2027**. [S145] | Only an otherwise chargeable shipment for which digital AWB **and carrier electronic trade-document submission** are actually completed. Uploading to Parcel.exe alone does not avoid this fee; existing FedEx ETD users have no incremental saving from it. |
+| **FedEx — storage / billing corrections** | Storage may apply, with payer determined by AWB duty/tax instructions; the inspected Malaysia FAQ supplies no rate/grace period. Separately, customer-requested billing changes after invoicing cost **RM40 per revised/rebilled invoice**, excluding tax. [S145, S146] | Storage amount stays **N/A** without an applicable quote. Billing changes are a different event from customs-document corrections; count only an evidenced prevented billing charge. |
+| **UPS — clearance exceptions** | Current Malaysia page publishes advance-payment charges and previews a new guide effective **20 Dec 2026**. A current applicable Malaysia storage/exception rate was not established in this audit. [S147] | Use the customer's dated exception invoice/rate card. Duties, tax advances and ordinary clearance charges are not automatically avoided by fixing documents. Exclude future guides and overseas-destination storage rates. |
+| **SPX Express Malaysia — delivery exceptions / returns** | Terms updated 30 Oct 2026 require accurate instructions; provide up to three delivery attempts before return; allow return costs when SPX is not at fault. Return fee is individually notified, with shipping based on rate cards/quotes. [S148, §§4.8, 5.12–5.16, 6.1] | Actual **additional return/redispatch cost** prevented by the supported workflow, plus measured handling effort. No universal SPX customs-storage or return amount was verified. Preserve domestic/cross-border scope; do not call a domestic return a customs hold or credit ordinary successful-delivery freight as saved. |
+| **Ninja Van Malaysia — documentation / relabelling / returns** | B2B terms cover customs documentation, accurate contents and possible relabelling/repacking charges; freight remains payable for authority detention without Ninja fault. Address-change charges apply only for a more expensive destination area; return fees depend on service/size. [S149–S151] | Applicable contracted marginal fee and measured rework, not a flat invented correction fee. Amount **N/A** until rate card/invoice supplied. |
+| **Westports — sea-freight container storage** | Container tariff effective **1 Feb 2026**, updated 9 Feb, p4: **20ft out-of-gauge (OOG)** containers have 72 free hours, then **RM37.50 per 24h or part thereof within >72–504h**; higher band thereafter. [S152] | A prevented billable interval in that exact equipment/time band. This is terminal storage per container, not parcel storage, a general container rate, or shipping-line demurrage/detention. Confirm invoice taxes/other charges separately. |
+
+For **SPX and Ninja Van**, an unknown fee is **N/A, not RM0 and not the DHL rate**. Their terms establish the failure/return mechanism; they do not establish its frequency or this app's ability to prevent it. These research examples do not approve new product scope or claim carrier integrations exist.
+
+**Non-DHL arithmetic examples:** reuse the 10,000-case token budget A/B only as an explicit workload assumption, not a measured FedEx or container workload. Ten genuinely prevented FedEx manual-document charges total **RM212 including the stated tax**, leaving **RM152.65 / RM143.12 after model tokens**. Ten prevented Westports 20ft OOG intervals in the specified band total **RM375 at the tariff amount**, leaving **RM315.65 / RM306.12**. Both exclude other operating costs. Do not compare these as a cheapest-carrier ranking or combine their different tax bases without normalization. One container may require many documents/calls; remeasure that cohort before commercial use.
+
+**Portfolio calculation:** split actual cases by carrier, service, route and charge type. For each unique charge, calculate the evidenced or explicitly assumed `charge without intervention − charge with intervention`, preserving its grace period, bands, currency and tax treatment. Sum supported differences, then subtract all API and other incremental costs **once**. Do not multiply total national volume by every carrier fee, or assume carrier shares/prevented-event rates. A missing segment stays unquantified; a known-charge subtotal is not a complete portfolio saving. Multiple fees may be counted on one shipment only if distinct charges would actually have been incurred and prevented, with no double-counting or pass-through benefit claimed by two parties.
+
+**Inputs for any additional provider:** carrier/service; route and shipment date; charge event and unit; amount/currency/tax; assessed weight or equipment; free period and billing bands; payer; dated tariff/contract/invoice; supported corrective action; evidence of prevented charge; actual model usage and active human time. This allows other forwarders, airlines, couriers and terminals to use the same method without an invented industry-wide cost.
+
+#### DHL worked tariff example
 
 DHL's **Malaysia 2026** guide [S143], pp13 and22, lists bonded storage at **RM50 per shipment per day + RM1.50 per kg per day**, both after three working days. Its description starts charging three working days after freight arrival when customs cannot release the shipment, billed to the duty/tax payer. Published prices exclude Service Tax. This is a carrier/service-specific tariff, not Malaysia's average hold cost. The current HTML already advertises 2027 terms; those are excluded here.
 
@@ -89,7 +111,7 @@ These are conditional model definitions. Require `N > 0`, `k > 0`, `0 < p ≤ 1`
 
 **To turn this into measured business impact:** record case ID, carrier/service/date, fee payer, carrier-assessed weight, actual chargeable days/amendments, tariff/negotiated fee, manual and assisted active minutes for the same completed outcome (including review/rework/false escalations), paired/control evidence that the intervention prevented the charge, full API usage/billing and other incremental costs. Distinguish comparable controls from assumed counterfactuals; a better document does not itself prove an avoided charge. Report attempted/completed/unresolved cases and adverse outcomes, not only successful corrections. Required measurement definitions continue below.
 
-**Pitch wording ready to use:** “Using recorded synthetic document cases and verified OpenAI rates, model tokens cost about US$1,416 or US$1,644 per million cases under two pricing scenarios, including the two recorded clarification rounds. DHL's published 2026 Malaysia tariff makes one chargeable storage day RM57.50 at an illustrative 5kg. Avoiding two such days would cover the model tokens for 10,000 cases under these scenarios, before other costs. Actual customer savings still require measurement.” Do not shorten this to “we save RM57.50 per shipment.”
+**Pitch wording ready to use:** “Our economics are carrier-neutral: measure avoidable storage, document handling or return charges using each provider's actual terms. Recorded synthetic document cases imply about US$1,416 or US$1,644 in model tokens per million cases under two pricing scenarios, including recorded clarification rounds. We verified fee examples across express and sea freight, and contract-based return conditions for SPX and Ninja Van. Actual customer savings require proof that the supported workflow prevented the applicable charge.” For a concrete number, use one qualified example above; do not claim a universal saving per shipment.
 
 ## What is factual, and how to use it
 
@@ -345,3 +367,11 @@ The [source index](SOURCES.md) provides inspected locations and provenance. Raw 
 [S142]: https://developers.openai.com/api/docs/guides/prompt-caching
 [S143]: https://mydhl.express.dhl/content/dam/downloads/my/en/rate-guide/service_and_rate_guide_my_en_2026.pdf.coredownload.pdf
 [S144]: https://data.bnm.gov.my/dashboards/exchange-rates
+[S145]: https://www.fedex.com/en-my/shipping/surcharges/other-surcharges.html
+[S146]: https://www.fedex.com/en-my/customer-support/faq/receiving/tracking-questions/storage-fees.html
+[S147]: https://www.ups.com/my/en/support/shipping-support/shipping-costs-rates
+[S148]: https://spx.com.my/en/terms-of-service.html
+[S149]: https://www.ninjavan.co/en-my/b2b-terms-and-conditions
+[S150]: https://www.ninjavan.co/en-my/support/shipper-support/how-to-ship/making-changes-to-my-order
+[S151]: https://www.ninjavan.co/en-my/support/consignee-support/parcel-return
+[S152]: https://www.westportsholdings.com/wp-content/uploads/2025/2025%20Tariff%20file/New%20Tariff%20Increase_1st%20Feb%202026%281%29.pdf?_t=1772682293
