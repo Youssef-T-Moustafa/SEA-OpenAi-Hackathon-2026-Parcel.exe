@@ -78,6 +78,7 @@ export async function streamRun(url: string, body: unknown, onEvent: (e: StreamE
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   let buf = "";
+  let terminal = false;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
@@ -88,9 +89,13 @@ export async function streamRun(url: string, body: unknown, onEvent: (e: StreamE
       buf = buf.slice(i + 2);
       const ev = /^event: (.*)$/m.exec(chunk)?.[1];
       const data = /^data: (.*)$/m.exec(chunk)?.[1];
-      if (ev && data) onEvent({ event: ev, data: JSON.parse(data) } as StreamEvent);
+      if (ev && data) {
+        if (ev === "result" || ev === "error") terminal = true;
+        onEvent({ event: ev, data: JSON.parse(data) } as StreamEvent);
+      }
     }
   }
+  if (!terminal) throw new Error("The event stream ended before a result. Reset the session to retry.");
 }
 
 /** Downscale an image file to ≤maxPx on the long side, JPEG, as a data URL (keeps requests under Vercel's limit). */

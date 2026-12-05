@@ -32,6 +32,8 @@ export type Ship = {
   finishedAt?: number;
   lastProgressAt?: number;
   run: RunState;
+  /** Request mode captured per run; the toolbar can change between shipments. */
+  executionMode?: "live" | "replay";
   history: Decision[];
   /** What the engine did with the decision, without a human. */
   comms?: Comms;
@@ -117,6 +119,8 @@ export function useEngine(sources: Source[]) {
   const inflight = useRef(0);
   const dispatched = useRef(new Set<string>());
   const shipsRef = useRef<Ship[]>([]);
+  const generation = useRef(0);
+  const controllers = useRef(new Set<AbortController>());
   shipsRef.current = ships;
 
   const concurrency = live ? 3 : 4;
@@ -154,7 +158,9 @@ export function useEngine(sources: Source[]) {
     // Demo: shipments with a scripted answer get a simulated shipper reply, then the engine re-screens on its own.
     const answer = ship?.demoAnswer;
     if (answer && r.input && (r.input.round ?? 0) === 0) {
+      const session = generation.current;
       setTimeout(() => {
+        if (session !== generation.current) return;
         const cur = shipsRef.current.find((x) => x.awb === awb);
         if (!cur || !runRef.current) return;
         log(awb, "Shipper", `Reply received (simulated): "${Object.values(answer)[0]}"`, "inbound");
@@ -166,11 +172,15 @@ export function useEngine(sources: Source[]) {
 
   const runShip = useCallback(
     async (s: Ship, url: string, body: unknown, keepHistory: boolean) => {
+      const session = generation.current;
+      const controller = new AbortController();
+      controllers.current.add(controller);
       inflight.current++;
       const t = Date.now();
-      update(s.awb, (x) => ({ ...x, startedAt: x.startedAt ?? t, lastProgressAt: t, finishedAt: undefined, run: { ...initialRun(), status: "running" }, history: keepHistory ? x.history : [] }));
+      update(s.awb, (x) => ({ ...x, executionMode: live ? "live" : "replay", startedAt: x.startedAt ?? t, lastProgressAt: t, finishedAt: undefined, run: { ...initialRun(), status: "running" }, history: keepHistory ? x.history : [] }));
       try {
         await streamRun(url + (live ? "" : "?demo=1"), body, (e) => {
+          if (session !== generation.current) return;
           update(s.awb, (x) => {
             const run = reduce(x.run, e);
             const done = e.event === "result";
@@ -187,12 +197,19 @@ export function useEngine(sources: Source[]) {
           if (e.event === "decision")
             setActivity((a) => [{ at: Date.now(), awb: s.awb, agent: "Router", text: `Decision: ${e.data.decision.replace("_", " ")}`, kind: "decision" }, ...a].slice(0, 80));
           if (e.event === "result") afterDecision(s.awb, e.data);
-        });
+          if (e.event === "result") log(s.awb, "Engine", `Screening complete · ${e.data.decision.decision.replace("_", " ")}`, "complete");
+          if (e.event === "error") log(s.awb, "Engine", e.data.message, "error");
+        }, controller.signal);
       } catch (err) {
+        if (session !== generation.current) return;
         update(s.awb, (x) => ({ ...x, run: { ...x.run, status: "error", error: err instanceof Error ? err.message : String(err) } }));
+        log(s.awb, "Engine", "Stream interrupted · inspect shipment", "error");
       } finally {
-        inflight.current--;
-        setShips((xs) => [...xs]); // wake the dispatcher for any waiting shipment
+        controllers.current.delete(controller);
+        if (session === generation.current) {
+          inflight.current--;
+          setShips((xs) => [...xs]); // wake the dispatcher for any waiting shipment
+        }
       }
     },
     [live],
@@ -236,6 +253,10 @@ export function useEngine(sources: Source[]) {
   }, [ships, running, concurrency, process]);
 
   const reset = () => {
+    generation.current++;
+    controllers.current.forEach((c) => c.abort());
+    controllers.current.clear();
+    inflight.current = 0;
     setRunning(false);
     callQueue.current = [];
     activeCall.current = null;
