@@ -1,12 +1,13 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import type { Ship } from "./engine";
 import { AUTO_SEND_MIN_CONF, stageOf } from "./engine";
 import { fmtHs, fmtMs } from "./run-state";
 import { AgentSteps, ModelTable, Timeline, TraceSummary } from "./trace-panel";
 import { DECIDED_BY, Flag, OUTCOME, Section, StatusBadge, fmtAwb } from "./ui";
+import { activeAgents, executionLabel, flowDetail } from "./flow-state";
 
 export function ShipmentDrawer({
   s,
@@ -29,9 +30,26 @@ export function ShipmentDrawer({
   const declared = r?.input?.declaredHsCode?.replace(/\D/g, "").slice(0, 6);
   const mismatch = declared && c?.hs.code6 && declared !== c.hs.code6;
   const flags = (c?.flags ?? []).filter((f) => f.severity !== "low");
+  const panel = useRef<HTMLElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    panel.current?.querySelector<HTMLButtonElement>('button[aria-label="Close"]')?.focus();
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); close.current(); }
+      if (e.key !== "Tab") return;
+      const focusable = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex="0"]') ?? []);
+      const first = focusable[0], last = focusable.at(-1);
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    };
+    document.addEventListener("keydown", keys);
+    return () => { document.removeEventListener("keydown", keys); previous?.focus(); };
+  }, []);
 
   return (
-    <aside className="slide-in fixed inset-y-0 right-0 z-40 flex w-[600px] max-w-full flex-col border-l border-line-strong bg-surface shadow-2xl">
+    <><button aria-label="Close shipment details" onClick={onClose} className="fixed inset-0 z-40 bg-ink/15" tabIndex={-1} /><aside ref={panel} role="dialog" aria-modal="true" aria-label={`Shipment ${s.awb}`} className="slide-in fixed inset-y-0 right-0 z-40 flex w-[600px] max-w-full flex-col border-l border-line-strong bg-surface shadow-2xl">
       {/* Header */}
       <div className="flex items-start gap-3 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">
@@ -60,6 +78,9 @@ export function ShipmentDrawer({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
+        {s.run.status === "error" && <div role="alert" className="border-b border-escalate/30 bg-escalate-soft px-4 py-3 text-[12px] text-escalate"><strong>Screening failed.</strong> {s.run.error}<div className="mt-1">This run is incomplete. Close this panel and reset the session to retry.</div></div>}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-sunken px-4 py-2 text-[11px] text-muted"><span className="font-mono font-semibold">{executionLabel(s)}</span><span>{flowDetail(s, false)}</span></div>
+        {s.run.status === "running" && <div className="flex flex-wrap gap-1.5 border-b border-line px-4 py-2">{activeAgents(s).map((a) => <span key={a} className="rounded-sm bg-accent-soft px-2 py-1 text-[11px] text-accent">● {a}</span>)}</div>}
         {/* Decision: the one thing that matters */}
         {d ? (
           <div className={`border-b border-line px-4 py-4 ${OUTCOME[d.decision].bg}`}>
@@ -148,7 +169,7 @@ export function ShipmentDrawer({
           <Docs docs={s.docs} />
         </Section>
       </div>
-    </aside>
+    </aside></>
   );
 }
 

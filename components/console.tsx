@@ -1,12 +1,18 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pause, Phone, Play, RotateCcw, Upload } from "lucide-react";
+import { Pause, Phone, Play, RotateCcw, Search, Upload } from "lucide-react";
 import type { AgentName, Decision } from "@/lib/schemas";
-import { STAGES, handlingOf, isStuck, stageOf, useEngine, type Ship, type Source, type Stage } from "./engine";
+import { handlingOf, isStuck, stageOf, useEngine, type Ship, type Source, type Stage } from "./engine";
 import { AGENTS, fileToDataUrl, fmtHs, fmtMs, fmtUsd, guessKind } from "./run-state";
 import { ShipmentDrawer } from "./shipment-drawer";
 import { WorkLog } from "./worklog";
-import { OUTCOME, Panel, StatusBadge, fmtAwb } from "./ui";
+import { OUTCOME, Panel, fmtAwb } from "./ui";
+import { FlowBoard, ShipmentProgress } from "./flow-board";
+import { activeAgents, executionLabel } from "./flow-state";
+import { EnhancedHeader } from "./enhanced-header";
+import { DocumentIntake } from "./document-intake";
+import { ShipmentList } from "./shipment-list";
+import { SessionOverview } from "./session-overview";
 
 type ApiShipment = {
   id: string;
@@ -20,15 +26,23 @@ type ApiShipment = {
 
 const SHIPPERS: Record<string, string> = { CN: "Lumen Harbor Trading", VN: "Song Mai Garments", US: "Northfield Wellness", KR: "Haneul Beauty Lab", ET: "Sidama Highlands", JP: "Kiln & Clay Studio", SG: "Meridian Advisory", IN: "Ganga Pharma Exports" };
 
-export function Console() {
+export function Console({ appearance = "classic" }: { appearance?: "classic" | "enhanced" }) {
+  const enhanced = appearance === "enhanced";
   const [sources, setSources] = useState<Source[]>([]);
+  const [sourceError, setSourceError] = useState<string | null>(null);
+  const [loadingSources, setLoadingSources] = useState(true);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [view, setView] = useState<"ops" | "log">("ops");
   const [sel, setSel] = useState<string | null>(null);
+  const [intakeOpen, setIntakeOpen] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    fetch("/api/shipments")
-      .then((r) => r.json())
+    const controller = new AbortController();
+    setLoadingSources(true);
+    setSourceError(null);
+    fetch("/api/shipments", { signal: controller.signal })
+      .then((r) => { if (!r.ok) throw new Error("Could not load sample shipments."); return r.json(); })
       .then((d: { shipments: ApiShipment[] }) =>
         setSources(
           d.shipments.map((s) => ({
@@ -44,8 +58,10 @@ export function Console() {
           })),
         ),
       )
-      .catch(() => {});
-  }, []);
+      .catch(() => { if (!controller.signal.aborted) setSourceError("Could not load sample shipments. Check the local server and retry."); })
+      .finally(() => { if (!controller.signal.aborted) setLoadingSources(false); });
+    return () => controller.abort();
+  }, [loadAttempt]);
 
   const eng = useEngine(sources);
   const selected = eng.ships.find((s) => s.awb === sel) ?? null;
@@ -58,9 +74,10 @@ export function Console() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className={`flex min-h-screen flex-col ${enhanced ? "enhanced-console" : ""}`}>
       {/* Top bar */}
-      <header className="sticky top-0 z-30 flex h-12 items-center gap-5 bg-bar px-4 text-white">
+      {enhanced ? <EnhancedHeader eng={eng} view={view} onView={setView} onUpload={() => setIntakeOpen(true)} loading={loadingSources} /> :
+      <header className="console-header sticky top-0 z-30 flex min-h-12 flex-wrap items-center gap-x-5 gap-y-2 bg-bar px-4 py-2 text-white">
         <div className="flex items-center gap-2.5">
           <div className="grid size-7 place-items-center rounded-sm bg-accent font-mono text-[12px] font-bold">PX</div>
           <div className="leading-tight">
@@ -75,14 +92,14 @@ export function Console() {
               ["log", "Work log"],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} onClick={() => setView(k)} className={`border-b-2 px-3 ${view === k ? "border-accent text-white" : "border-transparent text-white/60 hover:text-white"}`}>
+            <button key={k} onClick={() => setView(k)} aria-pressed={view === k} className={`border-b-2 px-3 ${view === k ? "border-accent text-white" : "border-transparent text-white/60 hover:text-white"}`}>
               {l}
             </button>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2 text-[12px]">
+        <div className="console-controls ml-auto flex flex-wrap items-center gap-2 text-[12px]">
           <span className="flex items-center gap-1.5 rounded-sm bg-bar-2 px-2 py-1 font-mono text-[11px]">
-            <span className={`size-1.5 rounded-full ${eng.running ? "blink bg-clear" : "bg-white/40"}`} />
+            <span className={`size-1.5 rounded-full ${eng.ships.some((s) => s.run.status === "running") ? "blink bg-accent" : "bg-white/40"}`} />
             {!eng.running ? "INTAKE PAUSED" : eng.remaining > 0 || eng.ships.some((s) => s.run.status !== "done" && s.run.status !== "error") ? "ENGINE RUNNING" : "IDLE · NO INBOUND"}
           </span>
           <button
@@ -100,6 +117,7 @@ export function Console() {
               <button
                 key={String(k)}
                 onClick={() => eng.setLive(k as boolean)}
+                aria-pressed={eng.live === k}
                 className={`rounded-sm px-2 py-0.5 font-medium ${eng.live === k ? "bg-white text-ink" : "text-white/60 hover:text-white"}`}
               >
                 {l as string}
@@ -122,23 +140,39 @@ export function Console() {
           </button>
           <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onChange={(e) => onFiles(e.target.files)} />
         </div>
-      </header>
+      </header>}
 
       {view === "log" ? (
-        <WorkLog ships={eng.ships} onOpen={(awb) => setSel(awb)} />
+        <div className={enhanced ? "enhanced-worklog" : ""}>
+          <div className="border-b border-line bg-surface px-4 py-2 text-[12px] text-muted">Run provenance: {eng.ships.filter((s) => s.run.result && s.executionMode === "replay" && !s.run.result.metrics.offline).length} recorded replays · {eng.ships.filter((s) => s.run.result && s.executionMode === "live" && !s.run.result.metrics.offline).length} live executions · {eng.ships.filter((s) => s.run.result?.metrics.offline).length} offline runs. Replay usage and cost belong to the original recorded runs.</div>
+          <WorkLog ships={eng.ships} onOpen={(awb) => setSel(awb)} />
+        </div>
       ) : (
         <main className="flex-1 space-y-3 p-3">
-          <Kpis ships={eng.ships} now={eng.now} queued={eng.remaining} />
-          <FlowBoard ships={eng.ships} now={eng.now} queued={eng.remaining} onOpen={setSel} />
+          {loadingSources && <div role="status" className="rounded-md border border-line bg-surface px-3 py-3 text-muted">Loading sample shipments…</div>}
+          {sourceError && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md border border-escalate/30 bg-escalate-soft px-3 py-3 text-escalate">{sourceError}<button onClick={() => setLoadAttempt((a) => a + 1)} className="rounded border border-escalate px-3 py-1 font-semibold">Retry</button></div>}
+          <div className="execution-banner flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface px-3 py-2 text-[12px]">
+            <div className="flex items-center gap-2"><span className={`shrink-0 rounded-sm px-2 py-1 font-semibold ${eng.live ? "bg-accent-soft text-accent" : "bg-sunken text-ink-2"}`}>{eng.live ? "LIVE REQUESTS" : "REPLAY / DEMO"}</span><span className="text-muted">{eng.live ? "New runs request models now; offline fallbacks are labelled." : "Recorded events, paced for review. Missing recordings use offline rules."}</span></div>
+            <span className="text-[11px] text-muted">Synthetic sample shipments · per-shipment source shown below</span>
+          </div>
+          {enhanced ? <SessionOverview ships={eng.ships} now={eng.now} queued={eng.remaining} /> : <Kpis ships={eng.ships} now={eng.now} queued={eng.remaining} />}
+          <FlowBoard ships={eng.ships} now={eng.now} queued={eng.remaining} onOpen={setSel} selected={sel} enhanced={enhanced} />
           <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
-            <ShipmentTable ships={eng.ships} now={eng.now} sel={sel} onOpen={setSel} />
+            <ShipmentTable ships={eng.ships} now={eng.now} sel={sel} onOpen={setSel} enhanced={enhanced} />
             <div className="space-y-3">
-              <AgentActivity ships={eng.ships} />
+              <AgentActivity ships={eng.ships} onOpen={setSel} enhanced={enhanced} now={eng.now} />
               <Feed events={eng.activity} onOpen={setSel} />
             </div>
           </div>
         </main>
       )}
+
+      {enhanced && <footer className="enhanced-footer"><span>Parcel.exe <span> / </span> Operations workspace</span><span>Event-driven screening · Human review when it matters</span></footer>}
+      {intakeOpen && <DocumentIntake live={eng.live} onClose={() => setIntakeOpen(false)} onAdd={(docs) => {
+        const awb = `UPL${String(Date.now()).slice(-7)}`;
+        eng.addUpload({ awb, declared: "Reading uploaded documents", lane: "— → MY", docs: docs.map((d) => ({ kind: d.kind, src: d.dataUrl })), upload: docs });
+        setIntakeOpen(false);
+      }} />}
 
       {selected && (
         <ShipmentDrawer key={selected.awb} s={selected} onClose={() => setSel(null)} onAnswer={(t) => eng.clarify(selected, t)} onApprove={() => eng.approve(selected.awb)}
@@ -166,17 +200,17 @@ function Kpis({ ships, now, queued }: { ships: Ship[]; now: number; queued: numb
   const tiles: [string, string, string?][] = [
     ["Received", String(ships.length), queued ? `${queued} inbound` : undefined],
     ["Screening now", String(inFlight)],
-    ["Cleared", String(count("CLEAR_FAST")), "text-clear"],
+    ["Screening passed", String(count("CLEAR_FAST")), "text-clear"],
     ["Awaiting shipper", String(count("HOLD")), "text-hold"],
     ["Officer review", String(count("ESCALATE")), "text-escalate"],
     ["Stuck / errors", String(stuck), stuck ? "text-escalate" : undefined],
     ["Fully automated", handled.length ? `${autoN} · ${pct(autoN)}` : "—", "text-clear"],
     ["Manual validation", handled.length ? `${manual.length} · ${pct(manual.length)}` : "—", manual.length ? "text-hold" : undefined],
     ["Avg time to decision", avg ? fmtMs(Math.round(avg)) : "—"],
-    ["Model spend", done.length ? fmtUsd(spend) : "—"],
+    ["Model cost (est.)", done.length ? fmtUsd(spend) : "—"],
   ];
   return (
-    <div className="grid grid-cols-5 divide-x divide-line rounded-md border border-line bg-surface lg:grid-cols-10">
+    <div className="enhanced-kpis grid grid-cols-2 sm:grid-cols-5 divide-x divide-line rounded-md border border-line bg-surface lg:grid-cols-10" tabIndex={0} aria-label="Session metrics; scroll horizontally on small screens">
       {tiles.map(([k, v, extra]) => (
         <div key={k} className="px-3 py-2">
           <div className="text-[10.5px] font-semibold uppercase tracking-[0.05em] text-muted">{k}</div>
@@ -193,71 +227,20 @@ function Kpis({ ships, now, queued }: { ships: Ship[]; now: number; queued: numb
   );
 }
 
-/* ---------- Flow board ---------- */
-function FlowBoard({ ships, now, queued, onOpen }: { ships: Ship[]; now: number; queued: number; onOpen: (awb: string) => void }) {
-  const by = (st: Stage) => ships.filter((s) => stageOf(s) === st);
-  const outcome = (d: Decision) => ships.filter((s) => s.run.status === "done" && s.run.result?.decision.decision === d);
-  return (
-    <div className="grid grid-cols-[repeat(5,minmax(0,1fr))_minmax(0,1.6fr)] gap-px overflow-hidden rounded-md border border-line bg-line">
-      {STAGES.map((st) => {
-        const xs = by(st.key);
-        return (
-          <div key={st.key} className="min-h-[104px] bg-surface p-2.5">
-            <div className="flex items-baseline justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">{st.label}</span>
-              <span className="tabular font-mono text-[18px] font-semibold">{xs.length + (st.key === "inbound" ? 0 : 0)}</span>
-            </div>
-            <div className="text-[10.5px] text-faint">{st.agents.length ? st.agents.join(" · ") : queued ? `${queued} more inbound` : "gateway"}</div>
-            <div className="mt-2 flex flex-wrap gap-1">
-              {xs.slice(0, 6).map((s) => (
-                <button
-                  key={s.awb}
-                  onClick={() => onOpen(s.awb)}
-                  className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10.5px] ${isStuck(s, now) ? "border-escalate bg-escalate-soft text-escalate" : st.key === "inbound" ? "border-line-strong text-ink-2" : "border-accent/40 bg-accent-soft text-accent"}`}
-                >
-                  {s.awb.slice(-6)}
-                </button>
-              ))}
-              {xs.length > 6 && <span className="font-mono text-[10.5px] text-muted">+{xs.length - 6}</span>}
-            </div>
-          </div>
-        );
-      })}
-      <div className="grid grid-cols-3 gap-px bg-line">
-        {(["CLEAR_FAST", "HOLD", "ESCALATE"] as Decision[]).map((d) => {
-          const xs = outcome(d);
-          const o = OUTCOME[d];
-          return (
-            <div key={d} className={`bg-surface p-2.5 border-t-2 ${o.border}`}>
-              <div className="flex items-baseline justify-between">
-                <span className={`text-[11px] font-semibold uppercase tracking-[0.05em] ${o.text}`}>{o.label}</span>
-                <span className={`tabular font-mono text-[18px] font-semibold ${o.text}`}>{xs.length}</span>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1">
-                {xs.slice(0, 6).map((s) => (
-                  <button key={s.awb} onClick={() => onOpen(s.awb)} className={`rounded-sm px-1.5 py-0.5 font-mono text-[10.5px] ${o.bg} ${o.text}`}>
-                    {s.awb.slice(-6)}
-                  </button>
-                ))}
-                {xs.length > 6 && <span className="font-mono text-[10.5px] text-muted">+{xs.length - 6}</span>}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 /* ---------- Shipments table ---------- */
 const STAGE_ORDER: Stage[] = ["inbound", "documents", "classify", "screen", "route", "done"];
 
-function ShipmentTable({ ships: all, now, sel, onOpen }: { ships: Ship[]; now: number; sel: string | null; onOpen: (awb: string) => void }) {
+function ShipmentTable({ ships: all, now, sel, onOpen, enhanced }: { ships: Ship[]; now: number; sel: string | null; onOpen: (awb: string) => void; enhanced: boolean }) {
   const [filter, setFilter] = useState<"all" | "auto" | "manual">("all");
-  const ships = filter === "all" ? all : all.filter((s) => handlingOf(s)?.kind === filter);
+  const [query, setQuery] = useState("");
+  const [outcome, setOutcome] = useState("all");
+  const ships = all.filter((s) => (filter === "all" || handlingOf(s)?.kind === filter) && (!enhanced || (
+    (!query || `${s.awb} ${s.declared} ${s.lane}`.toLowerCase().includes(query.toLowerCase().replace(/(?<=\d)\s+(?=\d)/g, ""))) &&
+    (outcome === "all" || outcome === "working" && s.run.status === "running" || outcome === "error" && isStuck(s, now) || s.run.result?.decision.decision === outcome)
+  )));
   const n = (k: "auto" | "manual") => all.filter((s) => handlingOf(s)?.kind === k).length;
   return (
-    <Panel
+    <Panel className="shipment-panel min-w-0"
       title="Shipments"
       right={
         <div className="flex items-center gap-0.5 text-[11.5px]">
@@ -268,19 +251,20 @@ function ShipmentTable({ ships: all, now, sel, onOpen }: { ships: Ship[]; now: n
               ["manual", `Manual validation ${n("manual")}`],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} onClick={() => setFilter(k)} className={`rounded-sm px-2 py-0.5 font-medium ${filter === k ? "bg-ink text-white" : "text-muted hover:bg-sunken"}`}>
+            <button key={k} onClick={() => setFilter(k)} aria-pressed={filter === k} className={`rounded-sm px-2 py-0.5 font-medium ${filter === k ? "bg-ink text-white" : "text-muted hover:bg-sunken"}`}>
               {l}
             </button>
           ))}
         </div>
       }
     >
+      {enhanced && <div className="enhanced-table-tools"><label><Search size={15} aria-hidden /><span>Find a shipment</span><input type="search" aria-label="Find a shipment" placeholder="Search AWB, goods or route…" value={query} onChange={(e) => setQuery(e.target.value)} /></label><select aria-label="Filter by outcome" value={outcome} onChange={(e) => setOutcome(e.target.value)}><option value="all">All outcomes</option><option value="working">Processing</option><option value="CLEAR_FAST">Screening passed</option><option value="HOLD">Awaiting shipper</option><option value="ESCALATE">Officer review</option><option value="error">Stuck / errors</option></select><span>{ships.length} of {all.length}</span></div>}
       {ships.length === 0 ? (
         <div className="px-4 py-10 text-center text-[13px] text-muted">
-          No shipments yet. Press <span className="font-semibold text-ink">Start intake</span> to stream shipper documents into the engine.
+          {enhanced && all.length > 0 ? <>No shipments match these filters. <button className="font-semibold text-accent underline" onClick={() => { setFilter("all"); setQuery(""); setOutcome("all"); }}>Clear filters</button></> : filter === "all" ? <>No shipments yet. Press <span className="font-semibold text-ink">Start intake</span> to stream shipper documents into the engine.</> : <>No shipments in this handling group. Select <button onClick={() => setFilter("all")} className="font-semibold text-accent underline">All shipments</button> to see the pipeline.</>}
         </div>
       ) : (
-        <table className="w-full text-[12.5px]">
+        <div className="overflow-x-auto" tabIndex={0} aria-label="Shipment table; scroll horizontally">{enhanced ? <ShipmentList ships={ships} now={now} selected={sel} onOpen={onOpen} /> : <table className="w-full min-w-[900px] text-[12.5px]">
           <thead>
             <tr className="border-b border-line bg-sunken text-left text-[10.5px] uppercase tracking-[0.05em] text-muted">
               <th className="px-3 py-1.5 font-semibold">AWB</th>
@@ -300,42 +284,31 @@ function ShipmentTable({ ships: all, now, sel, onOpen }: { ships: Ship[]; now: n
               const stuck = isStuck(s, now);
               const r = s.run.result;
               const idx = STAGE_ORDER.indexOf(st === "error" ? "inbound" : st);
-              const elapsed = s.startedAt ? (s.finishedAt ?? now) - s.startedAt : 0;
+              const elapsed = s.startedAt ? Math.max(0, (s.finishedAt ?? now) - s.startedAt) : 0;
               return (
                 <tr
                   key={s.awb}
                   onClick={() => onOpen(s.awb)}
                   className={`row-in cursor-pointer border-b border-line last:border-0 hover:bg-sunken ${sel === s.awb ? "bg-accent-soft/60" : ""}`}
                 >
-                  <td className="px-3 py-1.5 font-mono font-medium">{fmtAwb(s.awb)}</td>
+                  <td className="px-3 py-2"><button onClick={(e) => { e.stopPropagation(); onOpen(s.awb); }} className="font-mono font-medium hover:text-accent" aria-label={`Open shipment ${s.awb}`}>{fmtAwb(s.awb)}</button><div className="mt-0.5 text-[10px] text-muted">{executionLabel(s)}</div></td>
                   <td className="tabular px-2 py-1.5 font-mono text-muted">{new Date(s.receivedAt).toLocaleTimeString([], { hour12: false })}</td>
                   <td className="px-2 py-1.5 font-mono text-ink-2">{s.lane}</td>
                   <td className="max-w-[220px] truncate px-2 py-1.5">{s.declared}</td>
                   <td className="px-2 py-1.5">
-                    <div className="flex gap-0.5">
+                    <div className="flex gap-0.5" aria-label={st === "error" ? "Run failed" : `Current stage: ${st}`} title={st}>
                       {STAGE_ORDER.slice(1).map((k, i) => (
                         <span
                           key={k}
                           className={`h-1.5 w-5 ${
-                            st === "done" ? OUTCOME[r!.decision.decision].dot : i + 1 < idx ? "bg-ink/70" : i + 1 === idx ? (stuck ? "bg-escalate" : "progress-stripes bg-accent") : "bg-line"
+                            st === "error" ? "bg-escalate" : st === "done" && r ? OUTCOME[r.decision.decision].dot : i + 1 < idx ? "bg-ink/70" : i + 1 === idx ? (stuck ? "bg-escalate" : "progress-stripes bg-accent") : "bg-line"
                           }`}
                         />
                       ))}
                     </div>
                   </td>
                   <td className="px-2 py-1.5">
-                    {r ? (
-                      <span className="flex items-center gap-1.5">
-                        <StatusBadge d={r.decision.decision} />
-                        {s.comms?.status === "replied" && s.run.status === "running" && <span className="text-[10.5px] text-accent">re-screening</span>}
-                      </span>
-                    ) : stuck ? (
-                      <span className="text-[11px] font-semibold text-escalate">{st === "error" ? "ERROR" : "STUCK"}</span>
-                    ) : st === "inbound" ? (
-                      <span className="text-[11px] text-muted">Queued</span>
-                    ) : (
-                      <span className="text-[11px] font-medium text-accent">{STAGES.find((x) => x.key === st)?.label}</span>
-                    )}
+                    <ShipmentProgress s={s} now={now} />
                   </td>
                   <td className="px-2 py-1.5">
                     {(() => {
@@ -356,38 +329,41 @@ function ShipmentTable({ ships: all, now, sel, onOpen }: { ships: Ship[]; now: n
               );
             })}
           </tbody>
-        </table>
+        </table>}</div>
       )}
     </Panel>
   );
 }
 
 /* ---------- Agents ---------- */
-function AgentActivity({ ships }: { ships: Ship[] }) {
+function AgentActivity({ ships, onOpen, enhanced, now }: { ships: Ship[]; onOpen: (awb: string) => void; enhanced: boolean; now: number }) {
   const rows = useMemo(
     () =>
       AGENTS.map((a: AgentName) => {
-        const active = ships.filter((s) => s.run.agents[a].state === "running");
+        const active = ships.filter((s) => activeAgents(s).includes(a) && (!enhanced || !isStuck(s, now)));
         const calls = ships.flatMap((s) => s.run.agents[a].calls);
         const avg = calls.length ? calls.reduce((x, c) => x + c.latencyMs, 0) / calls.length : 0;
         const last = active[0]?.run.agents[a].steps.at(-1)?.text;
-        return { a, active, calls: calls.length, avg, last, awb: active[0]?.awb };
+        const finished = ships.filter((s) => s.run.agents[a].state === "done").length;
+        const stalled = ships.some((s) => isStuck(s, now) && s.run.agents[a].state === "running");
+        return { a, active, calls: calls.length, avg, last, awb: active[0]?.awb, finished, stalled };
       }),
-    [ships],
+    [ships, enhanced, now],
   );
   return (
-    <Panel title="Agents">
-      <div className="divide-y divide-line">
+    <Panel className="agent-panel" title="Agent activity" right={<span className="font-mono text-[11px] text-muted">{rows.reduce((n, x) => n + x.active.length, 0)} active tasks</span>}>
+      <div className="agent-body divide-y divide-line" tabIndex={enhanced ? 0 : undefined} aria-label={enhanced ? "Agent activity; scroll to see all agents" : undefined}>
         {rows.map((x) => (
-          <div key={x.a} className="px-3 py-1.5">
+          <div key={x.a} className={`px-3 py-2 agent-row ${x.active.length ? "bg-accent-soft/40" : ""}`}>
             <div className="flex items-center gap-2">
               <span className={`size-1.5 rounded-full ${x.active.length ? "blink bg-accent" : "bg-line-strong"}`} />
               <span className="w-24 text-[12.5px] font-semibold">{x.a}</span>
-              <span className="text-[11px] text-muted">{x.active.length ? `${x.active.length} active` : "idle"}</span>
+              <span className={`text-[11px] ${enhanced && x.stalled ? "text-escalate" : "text-muted"}`}>{x.active.length ? `${x.active.length} active` : enhanced ? x.stalled ? "needs attention" : x.finished ? `${x.finished} finished` : "waiting" : "idle"}</span>
               <span className="ml-auto font-mono text-[10.5px] text-muted">
                 {x.calls ? `${x.calls} calls · ${fmtMs(Math.round(x.avg))}` : ""}
               </span>
             </div>
+            {x.active.length > 0 && <div className="mt-1 flex flex-wrap gap-1 pl-3.5">{x.active.map((s) => <button key={s.awb} onClick={() => onOpen(s.awb)} className="rounded border border-accent/20 bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] text-accent" title={`${s.awb} · ${executionLabel(s)}`}>{s.awb.slice(-6)}{activeAgents(s).length > 1 ? ` · ${activeAgents(s).length} parallel` : ""}</button>)}</div>}
             {x.last && (
               <div className="mt-0.5 truncate pl-3.5 text-[11.5px] text-ink-2">
                 <span className="font-mono text-muted">{x.awb?.slice(-6)}</span> {x.last}
@@ -407,13 +383,13 @@ function Feed({ events, onOpen }: { events: { at: number; awb: string; agent: st
         <div className="px-3 py-4 text-[12px] text-muted">Waiting for events.</div>
       ) : (
         <ul className="divide-y divide-line">
-          {events.map((e, i) => (
-            <li key={`${e.at}-${i}`} className="flex cursor-pointer gap-2 px-3 py-1 text-[11.5px] hover:bg-sunken" onClick={() => onOpen(e.awb)}>
+          {events.map((e) => (
+            <li key={`${e.at}-${e.awb}-${e.agent}-${e.text}`} className="event-arrival"><button className="flex w-full flex-wrap gap-x-2 gap-y-0.5 px-3 py-2 text-left text-[11px] hover:bg-sunken" onClick={() => onOpen(e.awb)}>
               <span className="tabular shrink-0 font-mono text-faint">{new Date(e.at).toLocaleTimeString([], { hour12: false })}</span>
               <span className="shrink-0 font-mono text-ink-2">{e.awb.slice(-6)}</span>
               <span className={`w-20 shrink-0 font-medium ${e.kind === "decision" ? "text-accent" : "text-muted"}`}>{e.agent}</span>
-              <span className="min-w-0 truncate text-ink">{e.text}</span>
-            </li>
+              <span className={`w-full pl-0 text-[12px] ${e.kind === "error" ? "text-escalate" : e.kind === "complete" ? "text-clear" : "text-ink"}`}>{e.text}</span>
+            </button></li>
           ))}
         </ul>
       )}
