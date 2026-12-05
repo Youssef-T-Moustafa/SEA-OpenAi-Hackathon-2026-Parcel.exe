@@ -65,11 +65,11 @@ This table makes the preceding rules usable; the cited provisions above remain t
 | Battery carriage | Chemistry, standalone/contained status, actual rated capacity and nominal voltage, state of charge and applicable transport documentation/packing instruction. | Do not infer eligibility from capacity alone or substitute USB output voltage. |
 | Document discrepancies | Same shipment and document versions; comparable item, unit, package meaning and weight type. | Resolve ambiguity before asserting a contradiction. Gross and chargeable weight are not interchangeable. |
 
-**Pitch wording:** “The published kettle schedule specifies 20% ordinary duty; qualifying ACFTA-origin goods have a 0% preferential rate. The workflow must establish eligibility before applying the preference.” [S118, S119] Only claim that the app performed this check after demonstrating an executed check.
+**Rule summary:** “The published kettle schedule specifies 20% ordinary duty; qualifying ACFTA-origin goods have a 0% preferential rate. The workflow must establish eligibility before applying the preference.” [S118, S119] Only claim that the app performed this check after demonstrating an executed check.
 
 ## The team's sample categories: verified distinctions
 
-**Developer handoff for Context §5.4 and §8:** use the sourced descriptions/conditions below when reviewing `data/hs-tariff.json`, `data/restrictions.json` and `data/samples.json`. They do not certify every existing JSON row or its expected routing decision. `data/price-bands.json` is illustrative and must not become a factual customs-value benchmark. Youssef retains the runtime schema and integration; no schema or application code is changed by this research.
+**Runtime-data reference:** use the sourced descriptions/conditions below when reviewing `data/hs-tariff.json`, `data/restrictions.json` and `data/samples.json`. They do not certify every existing JSON row or its expected routing decision. `data/price-bands.json` is illustrative and must not become a factual customs-value benchmark. Youssef retains the runtime schema and integration; no schema or application code is changed by this research.
 
 Codes below identify published HS descriptions, not rulings for an underspecified item. Read the stated product attributes before using a line. The S1–S13 category names are team scenario labels, not evidence of observed shipments or tested app outcomes. WCO six-digit descriptions are not complete Malaysian national tariff/permit determinations; the personal SIRIM route and traveller-medicine guidance must not be applied automatically to commercial or postal shipments.
 

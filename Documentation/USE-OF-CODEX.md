@@ -17,9 +17,9 @@ Backend agents, the operations interface and domain research progressed as disti
 | Architecture and task decomposition | Defined ownership across backend, frontend, research and presentation, and the document intake → screening → correction workflow | [Team context and decisions](Context.md) |
 | Shared contracts | Zod schemas, API responses and streaming event shapes connected backend and UI development | [Backend contract](Backend.md), [schemas](../lib/schemas.ts) |
 | Independent implementation | Documented offline paths supported UI work without waiting for live model access | [Backend development interfaces](Backend.md), [stream state handling](../components/run-state.ts) |
-| Session coordination and isolation | Research, console development and integration used separate worktrees before changes were brought together | Branches `research/verified-prod-handoff`, `codex/console-showcase`, `codex/integrate-console-prod`; [integration commit](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/e2e3cc4) |
+| Session coordination and isolation | Research, console development and integration used separate worktrees before changes were brought together | Branches `research/verified-prod-handoff`, `codex/console-showcase`, `codex/integrate-console-prod`; [integration commit](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/9f7baf6) |
 | Repository continuity | Requirements, interface definitions and decisions remained available to subsequent sessions | [Context.md](Context.md), [Backend.md](Backend.md) |
-| Controlled integration | Changes were reviewed against the current branch, checked and published through scoped commits | [Console integration](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/e2e3cc4), [research handoff](Research/IMPACT-ANALYSIS.md) |
+| Controlled integration | Changes were reviewed against the current branch, checked and published through scoped commits | [Console integration](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/9f7baf6), [research handoff](Research/IMPACT-ANALYSIS.md) |
 
 Codex engineering sessions and subagents are distinct from the runtime agents inside Parcel.exe. The former built and reviewed the system; the latter screen shipment documents within the application's defined workflow.
 
@@ -28,8 +28,8 @@ Codex engineering sessions and subagents are distinct from the runtime agents in
 Codex contributed to both the backend and the user-facing workflow:
 
 - **Document intelligence and routing:** structured extraction, local HS and restriction tools, policy-constrained decisions and model fallbacks. Evidence: [document agent](../lib/agents/documents.ts), [pipeline](../lib/pipeline.ts), [routing](../lib/decide.ts), [backend implementation](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/cb55d3d).
-- **Operations interface:** shipment lanes, concurrent agent activity, explicit failure and stall states, execution-mode labels and document details. Evidence: [flow state](../components/flow-state.ts), [console](../components/console.tsx), [UI implementation and tests](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/15d87b6).
-- **Shipper correction loop:** corrected documents re-enter screening, while incomplete corrections keep the case awaiting documents. Evidence: [rescreening implementation](../lib/voice/agent.ts), [document upload endpoint](../app/api/voice/documents/route.ts), [correction-flow change](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/09ab194).
+- **Operations interface:** shipment lanes, concurrent agent activity, explicit failure and stall states, execution-mode labels and document details. Evidence: [flow state](../components/flow-state.ts), [console](../components/console.tsx), [UI implementation and tests](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/a3c66ef).
+- **Shipper correction loop:** corrected documents re-enter screening, while incomplete corrections keep the case awaiting documents. Evidence: [rescreening implementation](../lib/voice/agent.ts), [document upload endpoint](../app/api/voice/documents/route.ts), [correction-flow change](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/77572a5).
 - **Verification:** policy tests, synthetic shipment cases, clarification rounds, mocked model traces and UI failure regressions. Evidence: [policy tests](../tests/policy.test.ts), [pipeline tests](../tests/pipeline.offline.test.ts), [model trace tests](../tests/trace.llm.test.ts), [console tests](../tests/console-flow.test.ts).
 
 Three examples illustrate how review and correction shaped the deliverable.
@@ -52,7 +52,7 @@ Three specialist research agents separately reviewed API cost accounting, avoida
 
 The audit identified clarification rounds omitted from the original cost report and missing cache-write billing details. The revised analysis includes the full recorded document cohort, explicit pricing scenarios and a reproducible calculator. A proposed UPS fee was excluded when the current source could not consistently substantiate it.
 
-This review changed the published result. The evidence is retained in the [source audit](Research/SOURCES.md), [impact calculator](Research/impact-analysis.mjs), [cost-audit commit](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/9693f8c) and [carrier-review commit](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/859619f). The financial outputs are conditional estimates, not measured customer savings.
+This review changed the published result. The evidence is retained in the [source audit](Research/SOURCES.md), [impact calculator](Research/impact-analysis.mjs), [cost-audit commit](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/283739a) and [carrier-review commit](https://github.com/Youssef-T-Moustafa/SEA-OpenAi-Hackathon-2026-Parcel.exe/commit/a34d985). The financial outputs are conditional estimates, not measured customer savings.
 
 ## Engineering quality and human oversight
 
@@ -68,14 +68,14 @@ The shipment pipeline is explicitly orchestrated TypeScript combining model outp
 
 ## Executed verification
 
-The following checks ran locally on **5 December 2026**, using **Node 24.22.3**, against application revision **`09ab194`**:
+The following checks ran locally on **5 December 2026**, using **Node 24.22.3**, against repository revision **`b0a2c2a`**:
 
 | Check | Result | Coverage |
 |---|---|---|
 | Vitest | **45 tests passed across 6 files** | Policy, synthetic offline pipeline and ingest, mocked model tracing, stream/state behavior and presentation regressions |
 | TypeScript `tsc --noEmit` | **Passed** | Static type checking |
 
-The subsequent revision `e9fc5e3` added the pitch deck without changing application or test sources. Reproduction commands are `npm ci`, `npm test` and `npm run typecheck` in a compatible Node 24 environment.
+Reproduction commands are `npm ci`, `npm test` and `npm run typecheck` in a compatible Node 24 environment.
 
 These results are tied to the recorded revision. They are local regression and type checks, not a live-service evaluation, production deployment test or accuracy percentage. No engineering productivity multiplier, code-generation percentage or measured customer saving is claimed.
 

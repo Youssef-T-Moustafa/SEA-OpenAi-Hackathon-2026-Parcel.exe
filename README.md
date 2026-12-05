@@ -37,7 +37,7 @@ Model outputs operate within deterministic routing constraints. **Internal scree
 
 Codex supported architecture, parallel backend and UI implementation, review, debugging, regression tests and integration. Shared contracts and separate worktrees coordinated development; humans owned scope and acceptance.
 
-The [engineering evidence](Documentation/USE-OF-CODEX.md) links concrete changes and tests, including model-rule disagreement and interrupted execution. The recorded local check passed **45 tests and TypeScript validation** on application revision `09ab194`.
+The [engineering evidence](Documentation/USE-OF-CODEX.md) links concrete changes and tests, including model-rule disagreement and interrupted execution. The recorded local check passed **45 tests and TypeScript validation** on repository revision `b0a2c2a`.
 
 ## Run locally
 

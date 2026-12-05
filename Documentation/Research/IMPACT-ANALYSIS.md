@@ -2,7 +2,7 @@
 
 **Team handoff · Evidence checked 5 December 2026**
 
-One-file brief for the app and pitch, consolidated from the reviewed research published in commit `859619f` on `Prod`. All amounts retain their conditions. Public fees are verified source facts; recorded usage comes from synthetic cases; savings below are conditional calculations, not measured customer outcomes.
+One-file brief for the app and pitch, consolidated from the reviewed research published in commit `a34d985` on `Prod`. All amounts retain their conditions. Public fees are verified source facts; recorded usage comes from synthetic cases; savings below are conditional calculations, not measured customer outcomes.
 
 ## What the team can say
 

@@ -20,7 +20,7 @@ OpenAI's inspected rates [S140–S142], USD per million tokens:
 
 These are Standard, short-context rates without regional premiums. Cache writes replace the ordinary-input rate for those tokens; they are not added on top. Longer retention, other tiers/regions/models and long contexts require their applicable rates. Reasoning is already included in output tokens. All captured calls use Luna; no Sol usage was recorded.
 
-The audited `data/demo-cache.json` contains 28 saved runs, 133 logical calls and no **recorded** failed calls or missing token objects. It is a latest-per-key snapshot of synthetic document-image and structured-text cases, not a production sample or complete billing ledger. Root and independent agent recalculations agree. No paid rerun was performed.
+The audited `data/demo-cache.json` contains 28 saved runs, 133 logical calls and no **recorded** failed calls or missing token objects. It is a latest-per-key snapshot of synthetic document-image and structured-text cases, not a production sample or complete billing ledger. The lead audit and independent agent recalculations agree. No paid rerun was performed.
 
 | Recorded cohort | Initial cases / saved runs | Calls | Token USD per initial case: A | Token USD per initial case: B |
 |---|---:|---:|---:|---:|
@@ -111,7 +111,7 @@ These are conditional model definitions. Require `N > 0`, `k > 0`, `0 < p ≤ 1`
 
 **To turn this into measured business impact:** record case ID, carrier/service/date, fee payer, carrier-assessed weight, actual chargeable days/amendments, tariff/negotiated fee, manual and assisted active minutes for the same completed outcome (including review/rework/false escalations), paired/control evidence that the intervention prevented the charge, full API usage/billing and other incremental costs. Distinguish comparable controls from assumed counterfactuals; a better document does not itself prove an avoided charge. Report attempted/completed/unresolved cases and adverse outcomes, not only successful corrections. Required measurement definitions continue below.
 
-**Pitch wording ready to use:** “Our economics are carrier-neutral: measure avoidable storage, document handling or return charges using each provider's actual terms. Recorded synthetic document cases imply about US$1,416 or US$1,644 in model tokens per million cases under two pricing scenarios, including recorded clarification rounds. We verified fee examples across express and sea freight, and contract-based return conditions for SPX and Ninja Van. Actual customer savings require proof that the supported workflow prevented the applicable charge.” For a concrete number, use one qualified example above; do not claim a universal saving per shipment.
+**Summary:** “Our economics are carrier-neutral: measure avoidable storage, document handling or return charges using each provider's actual terms. Recorded synthetic document cases imply about US$1,416 or US$1,644 in model tokens per million cases under two pricing scenarios, including recorded clarification rounds. We verified fee examples across express and sea freight, and contract-based return conditions for SPX and Ninja Van. Actual customer savings require proof that the supported workflow prevented the applicable charge.” For a concrete number, use one qualified example above; do not claim a universal saving per shipment.
 
 ## What is factual, and how to use it
 
@@ -171,7 +171,7 @@ The previously published annual-report figures remain correctly transcribed. The
 
 Annual-report minus monthly-table totals: **2024 K1 +70,044; K2 +75,327; 2025 K1 +42,377; K2 +47,181.** Cause not established. Annual-report averages use 12 months, rounded to two decimals. The 2024 K2 chart prints `5,760360`; the separator is normalized above. No comparable 2026 annual-report count is established.
 
-**Ready-to-use monthly-series pitch:** “RMCD recorded 4,849,936 import and 4,391,583 export e-Declare transactions in January–October 2026: 9,241,519 combined, averaging 924,151.9 per month.” [S129] For the prior annual-report pitch, retain its series label: “Malaysia recorded 5.60 million electronic export declarations in RMCD's 2025 annual-report series.” [S124]
+**Monthly-series summary:** “RMCD recorded 4,849,936 import and 4,391,583 export e-Declare transactions in January–October 2026: 9,241,519 combined, averaging 924,151.9 per month.” [S129] For the prior annual-report pitch, retain its series label: “Malaysia recorded 5.60 million electronic export declarations in RMCD's 2025 annual-report series.” [S124]
 
 ## Physical courier packages/parcels, 2024–2026
 
@@ -206,9 +206,9 @@ MCMC publishes an **international category without inbound/outbound columns**. T
 
 **2026 coverage:** Q2 is the latest release linked on the [MCMC quarterly index][S136] when checked on 5 December 2026. July–December parcel counts and a full-year 2026 total are not established. The report describes a Parcel Analytics Dashboard [S134, printed pp 147–148], but its existence is not evidence of a public monthly dataset; no monthly export was retrieved.
 
-Further checks of the national data catalogue and UN/UPU sources did not supply the missing observed monthly parcel split. The [source index records the checks and a precise data-owner request](SOURCES.md#further-checks-for-the-missing-monthly-parcel-series). That request is prepared, not sent; this gap remains open.
+Further checks of the national data catalogue and UN/UPU sources did not supply the missing observed monthly parcel split. The [source index records the checks and data availability limits](SOURCES.md#further-checks-for-the-missing-monthly-parcel-series). No request has been sent; monthly physical-parcel observations remain unavailable in the inspected sources.
 
-**Ready-to-use parcel pitch:** “Malaysia's licensed couriers handled 6.8646 million international packages and parcels in the first half of 2026—an average of 1.1441 million per month.” [S133] These are physical courier items; do not add them to customs declarations or use the K1/K2 ratio to invent an inbound/outbound parcel split. Neither series establishes documentation-error rates, eligible app cases or TAM.
+**Parcel-volume summary:** “Malaysia's licensed couriers handled 6.8646 million international packages and parcels in the first half of 2026—an average of 1.1441 million per month.” [S133] These are physical courier items; do not add them to customs declarations or use the K1/K2 ratio to invent an inbound/outbound parcel split. Neither series establishes documentation-error rates, eligible app cases or TAM.
 
 ## Document-processing context: separate populations
 
@@ -242,7 +242,7 @@ These measures count trade value, cargo weight or establishment income—not sof
 
 The annual Malaysia total and ASEAN share use different publication vintages; retain each published figure rather than recalculating their ratio. ASEAN's newer dashboard revises its 2024 total to US$3,845.5334 billion; the older *Statistical Highlights 2025* published US$3,844.3 billion for 2024. Keep the new 2025 figure and its preliminary label together [S49, S108].
 
-**Ready-to-use statement:** “Malaysia recorded about RM 3.06 trillion in goods trade in 2025. ASEANstats reports about US$4.37 trillion regionally for 2025, using preliminary data.” [S47, S108]
+**Trade summary:** “Malaysia recorded about RM 3.06 trillion in goods trade in 2025. ASEANstats reports about US$4.37 trillion regionally for 2025, using preliminary data.” [S47, S108]
 
 ## Problem and competitor facts for the pitch
 
@@ -259,7 +259,7 @@ The annual Malaysia total and ASEAN share use different publication vintages; re
 | Flexport | Historical audit and business-rule checks before entry finalization. [S65] |
 | Shipsy | Trade-document generation/management and multimodal handoff coordination. [S66] |
 
-**Pitch guidance:** demonstrate the team's actual evidence-based correction/replanning and human handoff. Do not claim “others only flag,” “first/only,” “Flexport only audits after filing,” or a proven commercial advantage. Show actual run metrics for accuracy, latency and cost; source research does not validate runtime results, confidence calibration or saved customs time.
+**Comparison scope:** demonstrate the team's actual evidence-based correction/replanning and human handoff. Do not claim “others only flag,” “first/only,” “Flexport only audits after filing,” or a proven commercial advantage. Show actual run metrics for accuracy, latency and cost; source research does not validate runtime results, confidence calibration or saved customs time.
 
 ## Calculations the team can use
 
