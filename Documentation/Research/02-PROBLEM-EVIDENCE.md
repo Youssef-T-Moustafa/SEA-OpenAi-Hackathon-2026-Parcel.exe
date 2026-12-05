@@ -1,7 +1,22 @@
 # Verified numbers and calculation reference
-Checked 5 December 2026. Working file 1 of 2; [Malaysia and cross-border rules](03-MALAYSIA-REGULATORY-CASE.md) is file 2. Each external fact below has an inspected primary source. Formulas are checked identities with defined inputs; no assumed savings or prototype results are presented. Product scope belongs to the team.
+Checked 5 December 2026. Working file 1 of 2; [Malaysia and cross-border rules](03-MALAYSIA-REGULATORY-CASE.md) is file 2. Each external fact below has an inspected primary source. Formulas have checked arithmetic and explicit definitions; their outputs depend on supplied inputs. No measured savings or prototype results are established here. Product scope belongs to the team.
+
+## What is factual, and how to use it
+
+**There are verified facts here:** the official statistics below and the values read from the supplied synthetic PDFs. Example inputs and proposed measurement definitions are identified separately.
+
+| Evidence type | Use in the app | Use in the pitch |
+|---|---|---|
+| **Published fact** — the six official statistics below | Display as dated background context with source, period, units and preliminary/provisional label. Do not use as a shipment decision input. | Quote with those qualifiers. Trade value is not our revenue opportunity or evidence of customer demand. |
+| **Fixture fact** — values inspected in the synthetic PDFs | Use as expected values for those specific fixtures. Extract values afresh from other documents. | Say “in our synthetic sample”; claiming the app detected them requires an actual run. |
+| **Calculation definition** — financial, cost and evaluation formulas | Implement the stated units, input requirements and zero-denominator handling. Missing inputs stay missing; no silent defaults. | Explain the method. Claim a result only with recorded inputs and an executed measurement. |
+| **Illustrative input** — proposed 24-case split below | A labelled example for checking denominator logic; not an existing evaluated dataset. | Do not report it as completed testing. |
+
+The conditions below govern the calculations. They are not evidence that those conditions hold in a real business or shipment.
 
 ## Malaysia, cross-border and ASEAN numbers
+
+**Published facts:** verified against the cited publication/data version. Preserve each figure's period and publication status when copying it.
 
 | Use | Verified figure and exact period | Source and location |
 |---|---|---|
@@ -22,6 +37,8 @@ The annual Malaysia total and ASEAN share use different publication vintages; re
 
 ### Document arithmetic
 
+**Fixture facts + derived arithmetic.** Every numeric input in this table comes from the supplied synthetic packet. These values are not defaults for live shipments.
+
 | Calculation | Reproduced result from the supplied synthetic PDFs |
 |---|---|
 | Invoice goods value | 100 units × USD 25/unit = **USD 2,500** |
@@ -30,11 +47,11 @@ The annual Malaysia total and ASEAN share use different publication vintages; re
 | Dimensional weight using the fixture's divisor | 10 × 60 cm × 45 cm × 40 cm / 6,000 cm³/kg = **180 kg** |
 | Revised gross-weight discrepancy | AWB 150 kg − revised packing list 125 kg = **25 kg** |
 
-Provenance: supplied archive SHA256 `64d4cea92ba10572e5830ecfa05854a3a33eb1d1d6ccb6abf64d10ab5d273e5b`; SAMPLE-01–04. The divisor is fixture-specific, not a universal airline rule. Invoice total and legally determined customs value are separate quantities.
+Provenance: supplied archive SHA256 `64d4cea92ba10572e5830ecfa05854a3a33eb1d1d6ccb6abf64d10ab5d273e5b`; SAMPLE-01–04. **App condition:** use 6,000 cm³/kg only for this fixture or when the applicable carrier/service rule establishes that divisor; use the actual package count and dimensions. The divisor is not a universal airline rule. Invoice total and legally determined customs value are separate quantities. **Pitch wording:** “The sample's documented dimensions and divisor reproduce 180 kg dimensional weight.”
 
 ### Measured effort and cash impact
 
-Use observed values from the same cases, staff role and completed outcome:
+**Calculation definitions; no measured business outcome supplied.** Use observed values from the same cases, staff role and completed outcome:
 
 ```text
 Net human hours released = Σ(manual active minutes − assisted active minutes) / 60
@@ -42,16 +59,21 @@ Capacity value (MYR) = net hours released × documented loaded MYR/hour
 
 Net cash benefit = documented cash expenditure avoided − incremental cash costs
 Year-1 net cash = Σ(months 1…12 net cash benefit) − one-time setup cost
-Year-1 cash ROI = year-1 net cash / (setup cost + Σ incremental cash costs)
+Year-1 cash ROI (ratio) = year-1 net cash / (setup cost + Σ incremental cash costs)
+Year-1 cash ROI (%) = ratio × 100
 ```
 
 Assisted time includes review, corrections and rework. A shorter model response is not a measured reduction in human work. Capacity value is not automatically cash saved; cash benefit requires evidence of avoided expenditure. Do not add the two.
 
-For constant monthly values, payback = setup cost / positive monthly net cash benefit. Otherwise use cumulative monthly cash flows. ROI with a zero cost denominator is undefined.
+**Inputs required:** paired active-time records, documented loaded hourly cost, evidence of avoided cash expenditure, incremental costs and setup cost, with currency and period. None is populated by this reference. Include each cost once; do not count setup again in monthly incremental costs. A one-month observation extrapolated over a year is a labelled scenario, not an observed year-1 result.
 
-For a measured constant per-case cash contribution `m` (cash avoided minus variable costs), fixed monthly cash cost `F`, and processed fraction `a`: operating break-even total cases/month = `ceil(F / (a × m))`, with `a > 0`, `m > 0`. This is an algebraic threshold, not a volume forecast.
+**Conditional payback calculation:** setup cost / positive monthly net cash benefit, in months, assumes non-negative setup cost, constant monthly net benefit and excludes discounting. Otherwise use cumulative monthly cash flows. A positive setup cost has no finite payback with non-positive constant monthly benefit; zero setup cost means no setup outlay to recover. ROI with a zero cost denominator is **N/A**.
+
+**Conditional operating break-even calculation:** for constant per-processed-case cash contribution `m` (cash avoided minus variable costs), fixed monthly cash cost `F`, and processed fraction `a`, total cases/month = `ceil(F / (a × m))`. Required domain: `0 < a ≤ 1`, `m > 0`, `F ≥ 0`, consistent currency and month; fixed costs stay constant over the modelled range. This excludes recovery of one-time setup cost. Supply measured inputs for an evidence-based result; assumed inputs produce a labelled scenario. Invalid/missing inputs produce **N/A**, not a fabricated threshold. No volume forecast is supplied.
 
 ### AI usage cost
+
+**Calculation definition; no service price or measured spend supplied.**
 
 ```text
 USD cost = Σ[(uncached input tokens × input USD/million
@@ -61,9 +83,11 @@ USD cost = Σ[(uncached input tokens × input USD/million
 MYR cost = USD cost × documented MYR per USD
 ```
 
-Use mutually exclusive token categories and the selected service's applicable price and billing date. Include failed calls and retries. Billing FX and customs FX are different bases. No fixed token price, wage or exchange rate is asserted in this reference.
+Use mutually exclusive token categories and the selected service's applicable price and billing date. Include billable usage from failed calls and retries. Match any other billable units to that service's rate card; a provider using a different billing basis needs its corresponding calculation. **Inputs required:** actual usage records, applicable rates, other charges and documented billing FX. Estimated usage produces an estimate; measured usage multiplied by list prices is a calculated usage cost, not necessarily the final invoice after taxes, credits or discounts. Billing FX and customs FX are different bases. No fixed token price, wage or exchange rate is asserted in this reference.
 
 ### Evaluation definitions
+
+**Proposed project measurement definitions, not official regulatory standards or measured performance.** Use adjudicated expected outcomes and actual run outputs. Freeze the case set, scoring/matching rules and unit of counting before comparing runs; READY/BLOCK/REVIEW are project labels, not customs decisions.
 
 | Metric | Exact numerator / denominator |
 |---|---|
@@ -75,7 +99,7 @@ Use mutually exclusive token categories and the selected service's applicable pr
 | False escalation rate | Unnecessary escalations / all cases adjudicated not requiring escalation |
 | New-error detection | New discrepancies detected after revision / all adjudicated new discrepancies |
 
-Deduplicate a shared cause; show raw counts alongside percentages. Zero denominators are **N/A**. In the report's proposed 24-case split, 7 READY + 11 BLOCK + 6 REVIEW = 24, so the false-readiness denominator is **17**, not 14. That is a checked count, not an executed evaluation.
+Count discrepancy findings by the agreed unique-cause rule and readiness/escalation outcomes by case; show raw counts alongside percentages. Zero denominators are **N/A**. **Illustrative inputs from a report proposal:** 7 READY + 11 BLOCK + 6 REVIEW = 24 cases, giving a false-readiness denominator of **17**, not 14. These counts are not an executed evaluation or proof that the dataset exists. Replace them with the actual adjudicated counts before reporting results.
 
 The prior economic scenarios and report reconciliation are retained in [the audit archive](06-RESEARCH-GAPS.md#archived-working-model-and-scenario-designs). Their hypothetical inputs are excluded from this working reference. Claim-level provenance remains in [SOURCES.md](SOURCES.md).
 

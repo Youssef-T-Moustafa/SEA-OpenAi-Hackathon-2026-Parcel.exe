@@ -1,6 +1,19 @@
 # Verified Malaysia and cross-border rule reference
 Checked 5 December 2026. Working file 2 of 2; [numbers and calculations](02-PROBLEM-EVIDENCE.md) is file 1. This file states verified provisions and inspected document facts. Conditions are part of each rule. It does not assign a shipment an approval that its documents do not establish.
 
+## What is factual, and how to use it
+
+**There are verified regulatory facts here:** the cited tariff entries, rates, thresholds and approval provisions. Their existence is verified; applying them to a particular shipment requires the attributes and evidence specified below. The research verification date is not an automatic expiry date or a guarantee that rules never change.
+
+| Evidence type | Use in the app | Use in the pitch |
+|---|---|---|
+| **Sourced rule** — a published provision or tariff description | Retrieve with its source, effective period, jurisdiction and applicability conditions. Evaluate against documented shipment attributes. | State the rule together with its conditions; cite the provision. |
+| **Research conclusion** — e.g. ordinary kettle sales tax from comparing schedules/amendments | Preserve the supporting sources and comparison. A schedule conclusion does not establish a shipment's exemption eligibility. | Identify the ordinary treatment and the exemption condition. |
+| **Fixture fact** — a field or mismatch in the supplied synthetic PDFs | Expected finding for that packet; validate document version, field meaning and units. | Say “in our synthetic sample.” A successful agent detection needs an actual run. |
+| **Illustrative calculation** — the battery example below | Use only with an explicit example label, or replace inputs with documented product values. | Label the example; do not imply the sample battery was independently measured. |
+
+**Application guidance, not a statutory rule:** record whether each necessary condition is established, absent or unresolved. Missing evidence is not proof of compliance or an offence. Request the missing evidence or route to review; do not invent values, authenticate a permit from its appearance, or translate a prototype READY label into official clearance. These are research-use instructions, not changes to the team's shared contracts or build scope.
+
 ## Declaration, valuation and regional origin
 
 | Topic | Confirmed rule | Primary evidence |
@@ -38,9 +51,25 @@ For the tariff entry describing electric kettles:
 
 These are schedule rates and approval rules. Selecting a preference, authenticating a permit, or determining the shipment's customs value requires the corresponding evidence. No made-up FX or tax total is supplied.
 
+## Conditions to establish before applying a rule
+
+This table makes the preceding rules usable; the cited provisions above remain the authority. It is not an exhaustive checklist for every commodity or jurisdiction.
+
+| Rule/use | Required shipment inputs and applicability checks | If they are missing |
+|---|---|---|
+| Duty or import sales-tax amount | Product attributes supporting the tariff line; applicable date, territory and procedure; legally determined customs value/currency conversion; applicable duty/excise and exemption evidence. | Show the cited schedule treatment and unresolved inputs; do not output a definitive tax assessment. Do not substitute the USD 2,725 sample invoice total for an established customs value. |
+| ACFTA 0% kettle duty | Correct kettle line, qualifying origin under the agreement, required proof and other applicable origin/consignment conditions. | Do not select 0% from a China address. Missing preference evidence does not itself prove the final ordinary-duty assessment. |
+| LVG versus import de minimis | Correct value basis (sale value versus consignment CIF); mode/entry route; goods exclusions; seller registration and prior-tax evidence where applicable. | Keep the two tests separate. A price of MYR 500 or less alone does not establish tax-free entry. |
+| Electrical approval | Relevant territory/authority, product category, brand/model and applicable CoA/release-letter evidence; required testing/marking route. | Report the specific evidence gap or mismatch. A printed certificate number does not establish authenticity. |
+| Commodity classification/approval | Actual composition, function, materials, claims and import purpose relevant to the cited category. Use the national tariff line when national treatment is required. | Treat the HS description as a candidate until attributes support it. Do not turn the S1–S13 names into automatic final rulings. |
+| Battery carriage | Chemistry, standalone/contained status, actual rated capacity and nominal voltage, state of charge and applicable transport documentation/packing instruction. | Do not infer eligibility from capacity alone or substitute USB output voltage. |
+| Document discrepancies | Same shipment and document versions; comparable item, unit, package meaning and weight type. | Resolve ambiguity before asserting a contradiction. Gross and chargeable weight are not interchangeable. |
+
+**Pitch wording:** “The published kettle schedule specifies 20% ordinary duty; qualifying ACFTA-origin goods have a 0% preferential rate. The workflow must establish eligibility before applying the preference.” [S118, S119] Only claim that the app performed this check after demonstrating an executed check.
+
 ## The team's sample categories: verified distinctions
 
-Codes below identify published HS descriptions, not rulings for an underspecified item. Read the stated product attributes before using a line.
+Codes below identify published HS descriptions, not rulings for an underspecified item. Read the stated product attributes before using a line. The S1–S13 category names are team scenario labels, not evidence of observed shipments or tested app outcomes. WCO six-digit descriptions are not complete Malaysian national tariff/permit determinations; the personal SIRIM route and traveller-medicine guidance must not be applied automatically to commercial or postal shipments.
 
 | Sample | Verified distinction the research establishes | Source |
 |---|---|---|
@@ -58,13 +87,13 @@ Codes below identify published HS descriptions, not rulings for an underspecifie
 | S12 documents, 8.2 kg | A weight measurement alone does not identify the contents or establish a document contradiction. Classification still requires the goods description and applicable classification rules. | [Customs Duties Order][S118], paragraph 4/Second Schedule; logical evidence requirement. |
 | S13 medicines | Heading **30.04** has ingredient-specific subdivisions; **3004.90** is not a universal medicine code. NPRA distinguishes personal luggage from medicines imported by post. | [WCO ch 30][S98]; [NPRA FAQ][S101], General Information Q4; [MOH traveller guide][S102]. |
 
-Battery arithmetic: **Wh = mAh × nominal V / 1,000**. At a documented 3.7 V, 20,000 mAh = 74 Wh; USB output voltage is not a substitute for nominal cell voltage. IATA's standalone lithium-ion cargo baseline is ≤30% state of charge and cargo-aircraft carriage, with special approvals/exceptions governed separately. PI965 includes a dangerous-goods declaration; PI967 equipment-contained batteries follow different provisions [S83].
+**Calculation definition:** Wh = mAh × nominal V / 1,000. **Illustrative inputs:** 20,000 mAh and 3.7 V produce **74 Wh**. This checks arithmetic only; it does not establish either input for an actual battery. For a shipment, obtain capacity and nominal voltage from its product evidence; do not default to 3.7 V or substitute USB output voltage. **Sourced transport rule:** IATA's standalone lithium-ion cargo baseline is ≤30% state of charge and cargo-aircraft carriage, with special approvals/exceptions governed separately. PI965 includes a dangerous-goods declaration; PI967 equipment-contained batteries follow different provisions [S83]. The 74 Wh example alone establishes no transport approval.
 
 ST states equipment operating entirely on batteries/USB extra-low voltage does not require its CoA; separately supplied mains adapters have their own approval rules. This does not waive communications or dangerous-goods controls. [ST battery FAQ][S79]; [adapter FAQ][S81].
 
 ## Supplied PDFs: concrete findings
 
-The original synthetic archive was inspected without modifying its PDFs. Hash and reproduced arithmetic are in file 1.
+**Fixture facts, not real customer records or measured app results.** The original synthetic archive was inspected without modifying its PDFs. Hash and reproduced arithmetic are in file 1. Values below establish what those documents say; they do not authenticate a permit or establish that an agent has detected the issue. The carton/piece comparison uses this fixture's mapping, not a universal equivalence.
 
 | Check | Original problem packet | Supplied revised packing list |
 |---|---|---|
