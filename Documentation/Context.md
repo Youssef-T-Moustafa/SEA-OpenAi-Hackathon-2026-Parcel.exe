@@ -74,8 +74,8 @@
 Missing or inaccurate information is one documented reason for customs holds, alongside inspections, compliance checks and unpaid taxes [FACT: DHL Malaysia guidance, §14]. No verified national share establishes paperwork as the dominant cause.
 - Vague descriptions ("gift", "spare parts", "samples") require clarification; the research establishes a mechanism, not a national prevalence ranking.
 - Classification affects applicable duties and controls. Use the sourced tariff distinctions in research 03; the earlier up-to-30% error statistic is excluded because no inspected population/method establishes Malaysian prevalence.
-- The sender usually learns about the problem **after** the parcel is stuck. Ops teams then triage holds by hand, with no clear signal on which ones are quick fixes vs. real risks.
-- Malaysia adds complexity: HS is 6 digits globally, Malaysia uses 8 digits (the last 2 from Customs, AHTN-aligned) and a 10-digit declarable tariff for import/export, with several tariff schedules in force `[FACT, §5.2]`.
+- **Target workflow [ASSUMPTION]:** when a document problem is found after dispatch, operations must obtain clarification/corrections and decide whether human review is needed. The research does not establish how often this happens or that senders usually learn only after a hold.
+- Six-digit HS descriptions are the starting point; Malaysian treatment requires the applicable national tariff entry, agreement, date and goods attributes. Example: the current ordinary-duty schedule lists kettles at **8516.79.10 00** [FACT: research 03 / S118].
 
 ### 3.3 The solution (two surfaces, one brain)
 1. **Declaration Copilot (customer-facing).** Sender types or speaks plain language, or uploads a product photo/invoice. Parcel.exe returns:
@@ -193,14 +193,14 @@ Goods description · HS code (mono font, big) · confidence meter · country of 
 - The 6-digit level is universal. Duties and national rules attach at 8-10 digits.
 
 ### 5.2 Malaysia specifics `[FACT, VERIFY details with JKDM HS Explorer]`
-- Malaysia's declarable tariff codes run to 8 digits (first 6 = global HS, last 2 added by Royal Malaysian Customs/JKDM) and 10 digits in current declarable schedules. Within ASEAN trade, the **AHTN** classification is used.
+- Use the exact national tariff entry in the applicable schedule; do not invent a Malaysian extension from a six-digit candidate. The current kettle entry is **8516.79.10 00** [FACT: research 03 / S118]. HS classification and preferential-origin eligibility are separate checks.
 - **Current ordinary-duty reference:** Customs Duties Order 2025, effective 1 November 2025, revoked the 2022 order. Preferential schedules and product-specific conditions remain separate [FACT: P.U.(A)384/2025, paragraphs 1–6; research 03 / S118].
 - Verified six-digit distinction: `0901.21` = roasted coffee, not decaffeinated; `0901.22` = decaffeinated. Do not invent a national extension; use the exact current schedule [FACT: research 03 / S95].
 - Official lookup tools: **JKDM HS Explorer / tariff finder**. Customs HQ offers free classification help.
-- DHL Malaysia says RMCD uses more AI-driven audits in 2026, so the cost of getting classification wrong is rising `[FACT, one source, VERIFY]`.
+- The research does not establish an increase in Malaysian audit frequency or a measured increase in the cost of misclassification. Do not present either as a verified pitch claim.
 
 ### 5.3 What makes a good goods description
-Customs and carriers consistently ask for the same things `[FACT]`:
+Description checklist for our workflow; required details depend on the goods, route and applicable rule:
 1. **What is it?** (specific noun: "wireless earbuds", not "electronics")
 2. **What is it made of?** (material/composition)
 3. **What is it used for?**

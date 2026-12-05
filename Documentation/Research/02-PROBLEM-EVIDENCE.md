@@ -187,7 +187,7 @@ Assisted time includes review, corrections and rework. A shorter model response 
 
 **Conditional payback calculation:** setup cost / positive monthly net cash benefit, in months, assumes non-negative setup cost, constant monthly net benefit and excludes discounting. Otherwise use cumulative monthly cash flows. A positive setup cost has no finite payback with non-positive constant monthly benefit; zero setup cost means no setup outlay to recover. ROI with a zero cost denominator is **N/A**.
 
-**Conditional operating break-even calculation:** for constant per-processed-case cash contribution `m` (cash avoided minus variable costs), fixed monthly cash cost `F`, and processed fraction `a`, total cases/month = `ceil(F / (a × m))`. Required domain: `0 < a ≤ 1`, `m > 0`, `F ≥ 0`, consistent currency and month; fixed costs stay constant over the modelled range. This excludes recovery of one-time setup cost. Supply measured inputs for an evidence-based result; assumed inputs produce a labelled scenario. Invalid/missing inputs produce **N/A**, not a fabricated threshold. No volume forecast is supplied.
+**Conditional operating break-even calculation:** for constant per-processed-case cash contribution `m` (cash avoided minus variable costs) and fixed monthly cash cost `F`, required whole processed cases/month = `ceil(F / m)`. If only fraction `a` of incoming cases is processed, `ceil(F / (a × m))` is a **rate-based estimate of incoming volume**, not a guarantee of that many completed cases. Actual break-even requires actual processed cases × `m` ≥ `F`. Required domain: `0 < a ≤ 1`, `m > 0`, `F ≥ 0`, consistent currency and month; fixed costs and per-case contribution stay constant over the modelled range. This excludes recovery of one-time setup cost. Supply measured inputs for an evidence-based result; assumed inputs produce a labelled scenario. Invalid/missing inputs produce **N/A**, not a fabricated threshold. No volume forecast is supplied.
 
 ### AI usage cost
 
@@ -205,7 +205,7 @@ Use mutually exclusive token categories and the selected service's applicable pr
 
 ### Evaluation definitions
 
-**Proposed project measurement definitions, not official regulatory standards or measured performance.** Use adjudicated expected outcomes and actual run outputs. Freeze the case set, scoring/matching rules and unit of counting before comparing runs; READY/BLOCK/REVIEW are project labels, not customs decisions.
+**Proposed project measurement definitions, not official regulatory standards or measured performance.** Use adjudicated expected outcomes and actual run outputs. Freeze the case set, scoring/matching rules and unit of counting before comparing runs. READY/BLOCK/REVIEW below are research scoring categories, not the API's enum names or customs decisions. For the current app, define the scoring map before a run: `CLEAR_FAST` → READY, `HOLD` → BLOCK, `ESCALATE` → REVIEW. A technical error or unfinished case is not a successful decision. Report attempted, completed, error and unfinished counts alongside the metrics. If scoring only completed cases, label that subset explicitly; do not imply full-cohort coverage.
 
 | Metric | Exact numerator / denominator |
 |---|---|
