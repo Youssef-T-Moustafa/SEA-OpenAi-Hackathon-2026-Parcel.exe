@@ -23,6 +23,7 @@ type ApiShipment = {
   input: { description: string; declaredValue?: number; currency?: string };
   lane: string;
   documents: { kind: string; path: string }[];
+  correctedDocuments?: { kind: string; path: string }[];
   demoClarifications: Record<string, string> | null;
 };
 
@@ -61,6 +62,7 @@ export function Console({ appearance = "classic" }: { appearance?: "classic" | "
             value: s.input.declaredValue != null ? `${s.input.currency ?? "USD"} ${s.input.declaredValue}` : undefined,
             shipper: SHIPPERS[s.lane.slice(0, 2)],
             docs: s.documents.map((x) => ({ kind: x.kind, src: x.path })),
+            correctedDocs: s.correctedDocuments?.map((x) => ({ kind: x.kind, src: x.path })),
             demoAnswer: s.demoClarifications,
           })),
         ),
@@ -281,7 +283,7 @@ function PresentationButton() {
     >
       <MonitorPlay className="size-3.5" />
       {state === "sending" ? "Sending…" : state === "sent" ? "Test call sent" : state === "error" ? err : "Presentation demo"}
-      {phone.available && <span className="font-mono text-[10.5px] font-normal opacity-75">→ {phone.last4 ? `••${phone.last4}` : "Telegram"}</span>}
+      {phone.available && <span className="demo-target font-mono text-[10.5px] font-normal opacity-75">→ {phone.last4 ? `••${phone.last4}` : "Telegram"}</span>}
     </button>
   );
 }

@@ -191,3 +191,13 @@
   .enhanced-console .enhanced-button { padding-inline: 12px; font-size: 11px; }
   .enhanced-console .enhanced-commandbar, .enhanced-console > main, .enhanced-console .enhanced-worklog { padding-inline: 12px; }
 }
+
+/* Command bar controls stay on one row from tablet up. */
+@media (min-width: 768px) {
+  .enhanced-console .enhanced-controls { flex-wrap: nowrap; }
+  .enhanced-console .enhanced-controls > * { flex-shrink: 0; white-space: nowrap; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .enhanced-console .enhanced-controls { gap: 8px; }
+  .enhanced-console .enhanced-controls .demo-target { display: none; }
+}

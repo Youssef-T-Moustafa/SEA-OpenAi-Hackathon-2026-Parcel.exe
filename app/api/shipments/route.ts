@@ -22,6 +22,8 @@ function toItem(s: (typeof SAMPLES)[number], i: number) {
     demoClarifications: s.demoClarifications ?? null,
     /** Synthetic shipper paperwork, served as static files (e.g. /samples/S4/commercial-invoice.png). */
     documents: s.documents ?? [],
+    /** The corrected bundle the shipper re-submits in the outreach demo (public/samples/<id>/corrected/). */
+    correctedDocuments: s.correctedDocuments ?? [],
     // Staggered synthetic arrival times for the "live queue" animation (minutes ago).
     arrivedMinutesAgo: (SAMPLES.length - i) * 3,
     result,

@@ -8,6 +8,7 @@ import { fmtHs, fmtMs } from "./run-state";
 import { AgentSteps, ModelTable, Timeline, TraceSummary } from "./trace-panel";
 import { DECIDED_BY, Flag, OUTCOME, Section, StatusBadge, fmtAwb } from "./ui";
 import { activeAgents, executionLabel, flowDetail } from "./flow-state";
+import { DOC_MARKS, missingFor } from "./doc-annotations";
 
 export function ShipmentDrawer({
   readOnly,
@@ -169,9 +170,7 @@ export function ShipmentDrawer({
             </Section>
           </>
         )}
-        <Section title="Shipper documents" summary={`${s.docs.length} file${s.docs.length === 1 ? "" : "s"}`}>
-          <Docs docs={s.docs} />
-        </Section>
+        <ShipperDocuments s={s} />
       </div>
     </aside></>
   );
@@ -304,19 +303,76 @@ function HoldAction({ s, onAnswer }: { s: Ship; onAnswer: (t: string) => void })
   );
 }
 
-function Docs({ docs }: { docs: { kind: string; src: string }[] }) {
+/** Shipper documents with field-level highlights: what was wrong as submitted, and what changed after re-submission. */
+function ShipperDocuments({ s }: { s: Ship }) {
+  const resubmitted = Boolean(s.docsResubmittedAt && s.correctedDocs?.length);
+  const annotated = s.docs.some((d) => DOC_MARKS[d.src]?.length);
+  const [view, setView] = useState<"corrected" | "original">("corrected");
+  const showCorrected = resubmitted && view === "corrected";
+  const docs = showCorrected ? s.correctedDocs! : s.docs;
+  const issues = s.docs.reduce((n, d) => n + (DOC_MARKS[d.src]?.length ?? 0), 0) + missingFor(s.docs).length;
+  const summary = resubmitted ? `corrected documents received · ${s.correctedDocs!.length} files` : annotated ? `${issues} issue${issues === 1 ? "" : "s"} highlighted` : `${s.docs.length} file${s.docs.length === 1 ? "" : "s"}`;
+  return (
+    <Section key={resubmitted ? "resubmitted" : "original"} title="Shipper documents" summary={summary} defaultOpen={annotated}>
+      {resubmitted && (
+        <div className="mb-3 flex items-center gap-2">
+          <div className="flex rounded-md bg-sunken p-0.5 text-[12px] font-semibold" role="tablist" aria-label="Document version">
+            {(["original", "corrected"] as const).map((v) => (
+              <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded px-2.5 py-1 ${view === v ? (v === "corrected" ? "bg-clear text-white" : "bg-escalate text-white") : "text-ink-2 hover:text-ink"}`}>
+                {v === "corrected" ? "Corrected (re-submitted)" : "As first submitted"}
+              </button>
+            ))}
+          </div>
+          <span className="text-[11.5px] text-muted">received {new Date(s.docsResubmittedAt!).toLocaleTimeString([], { hour12: false })}</span>
+        </div>
+      )}
+      <Docs key={showCorrected ? "c" : "o"} docs={docs} missing={showCorrected ? [] : missingFor(s.docs)} />
+    </Section>
+  );
+}
+
+function Docs({ docs, missing = [] }: { docs: { kind: string; src: string }[]; missing?: string[] }) {
   const [i, setI] = useState(0);
   if (!docs.length) return <div className="text-muted">None</div>;
+  const marks = DOC_MARKS[docs[i].src] ?? [];
+  const toneBox = (t: string) => (t === "wrong" ? "border-escalate bg-escalate/10" : "border-clear bg-clear/10");
+  const toneDot = (t: string) => (t === "wrong" ? "bg-escalate" : "bg-clear");
   return (
     <div>
-      <div className="mb-2 flex gap-1">
-        {docs.map((d, k) => (
-          <button key={d.src} onClick={() => setI(k)} className={`rounded-sm px-2 py-1 text-[11.5px] font-medium ${k === i ? "bg-ink text-white" : "bg-sunken text-ink-2 hover:bg-line"}`}>
-            {d.kind.replace(/_/g, " ")}
-          </button>
+      {missing.length > 0 && (
+        <div className="mb-2 rounded-sm border border-escalate/30 bg-escalate-soft px-2.5 py-1.5 text-[12px] text-escalate">
+          <span className="font-semibold">Missing:</span> {missing.join(" · ")}
+        </div>
+      )}
+      <div className="mb-2 flex flex-wrap gap-1">
+        {docs.map((d, k) => {
+          const m = DOC_MARKS[d.src] ?? [];
+          return (
+            <button key={d.src} onClick={() => setI(k)} className={`flex items-center gap-1.5 rounded-sm px-2 py-1 text-[11.5px] font-medium ${k === i ? "bg-ink text-white" : "bg-sunken text-ink-2 hover:bg-line"}`}>
+              {d.kind.replace(/_/g, " ")}
+              {m.length > 0 && <span className={`grid size-4 place-items-center rounded-full text-[10px] font-bold text-white ${toneDot(m[0].tone)}`}>{m.length}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <div className="relative">
+        <img src={docs[i].src} alt={docs[i].kind} className="block w-full border border-line" />
+        {marks.map((m, k) => (
+          <div key={k} title={m.label} className={`pointer-events-none absolute rounded-[3px] border-2 ${toneBox(m.tone)}`} style={{ left: `${m.box[0]}%`, top: `${m.box[1]}%`, width: `${m.box[2]}%`, height: `${m.box[3]}%` }}>
+            <span className={`absolute -left-2 -top-2 grid size-4 place-items-center rounded-full text-[10px] font-bold text-white shadow ${toneDot(m.tone)}`}>{k + 1}</span>
+          </div>
         ))}
       </div>
-      <img src={docs[i].src} alt={docs[i].kind} className="w-full border border-line" />
+      {marks.length > 0 && (
+        <ol className="mt-2 space-y-1">
+          {marks.map((m, k) => (
+            <li key={k} className={`flex items-start gap-2 text-[12.5px] ${m.tone === "wrong" ? "text-escalate" : "text-clear"}`}>
+              <span className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white ${toneDot(m.tone)}`}>{k + 1}</span>
+              <span><span className="font-semibold">{m.tone === "wrong" ? "Wrong:" : "Corrected:"}</span> {m.label}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

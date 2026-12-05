@@ -26,6 +26,10 @@ export type Ship = {
   value?: string;
   shipper?: string;
   docs: { kind: string; src: string }[];
+  /** Corrected bundle for the outreach demo; shown once the shipper re-submits documents. */
+  correctedDocs?: { kind: string; src: string }[];
+  /** When the shipper re-submitted corrected documents (via the call / talk link). */
+  docsResubmittedAt?: number;
   demoAnswer?: Record<string, string> | null;
   receivedAt: number;
   startedAt?: number;
@@ -354,6 +358,7 @@ export function useEngine(sources: Source[]) {
       for (const line of c.transcript.slice(prev?.lines ?? 0).filter((l) => l.role !== "system")) log(c.awb, line.role === "agent" ? "Voice agent" : "Shipper", line.text, "inbound");
       update(c.awb, (x) => {
         const next: Ship = { ...x, contact: { token: c.token, status: c.status, channel: c.channel, note: c.note, transcript: c.transcript } };
+        if (!x.docsResubmittedAt && c.transcript.some((l) => l.role === "system" && l.text.startsWith("Corrected documents received"))) next.docsResubmittedAt = Date.now();
         if (c.status === "resolved" && c.result) {
           const already = x.run.result?.input?.round === c.result.input?.round && x.run.result?.decision.decision === c.result.decision.decision;
           if (!already) {
